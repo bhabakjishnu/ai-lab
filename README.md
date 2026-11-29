@@ -72,6 +72,8 @@ ai-lab/
 │   ├── ucs_vs_astar_comparison.ipynb    # Question 32: UCS vs A* Performance Comparison & Viva guide
 │   ├── admissible_heuristic_validator.ipynb # Question 33: Admissible Heuristic Validator & Viva guide
 │   ├── consistent_heuristic_validator.ipynb # Question 34: Consistent Heuristic Validator & Viva guide
+│   ├── a_star_octile_distance.ipynb     # Question 35: A* with Octile Distance Heuristic & Viva guide
+│   ├── a_star_dynamic_replanning.ipynb  # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -108,6 +110,7 @@ ai-lab/
 │   ├── run_admissible_heuristic_validator.py # CLI & runner for Question 33 (Admissible Heuristic Validator via Reverse UCS)
 │   ├── run_consistent_heuristic_validator.py # CLI & runner for Question 34 (Consistent Heuristic Validator via Triangle Inequality)
 │   ├── run_a_star_octile_distance.py   # CLI & runner for Question 35 (A* with Octile Distance Heuristic & 8-Way Movement)
+│   ├── run_a_star_dynamic_replanning.py # CLI & runner for Question 36 (A* with Dynamic Map Updates & D* Lite)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -147,6 +150,7 @@ ai-lab/
 │   ├── admissible_heuristic_validator.py # Question 33: Admissible Heuristic Validator (Reverse UCS & Admissibility Analysis)
 │   ├── consistent_heuristic_validator.py # Question 34: Consistent Heuristic Validator (Monotonicity & Triangle Inequality Analysis)
 │   ├── a_star_octile_distance.py        # Question 35: A* with Octile Distance Heuristic, 8-Directional Movement & Corner Wall Squeeze
+│   ├── a_star_dynamic_replanning.py     # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -184,6 +188,7 @@ ai-lab/
 │   ├── test_admissible_heuristic_validator.py # Unit tests for Question 33 Admissible Heuristic Validator, Reverse UCS & Repair
 │   ├── test_consistent_heuristic_validator.py # Unit tests for Question 34 Consistent Heuristic Validator, Induction Proof & Table
 │   ├── test_a_star_octile_distance.py   # Unit tests for Question 35 A* Octile Search, 8-Way Successors, Corner Pinch & Viva Topics
+│   ├── test_a_star_dynamic_replanning.py # Unit tests for Question 36 Dynamic A* Replanning, D* Lite & Freespace Assumption
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -4764,6 +4769,126 @@ python -m src octile --sample
   $$h_{\text{Octile}} = D_1 \cdot (dx - dy) + D_2 \cdot dy = D_1 \cdot \max(dx, dy) + (D_2 - D_1) \cdot \min(dx, dy)$$
 
 ---
+
+### Question 36: A* Search with Dynamic Map Updates
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Informed Search and Heuristics |
+| **Difficulty** | 🔴 Expert |
+| **Practical Type** | Simulation |
+| **Problem Statement** | Implement an A* pathfinding agent in a grid that initially assumes unknown terrain is open. As it moves along its planned path, it may 'discover' an obstacle not on its map. When this happens, it must update its map and recalculate the A* path from its current position. |
+| **Task Requirements** | 1. Maintain 'True Map' (hidden) and 'Agent Map' (initially empty).<br>2. Agent plans path on Agent Map.<br>3. Agent executes path step-by-step.<br>4. If an obstacle is encountered in True Map, update Agent Map and replan.<br>5. Enforce condition: Replan only when blocked.<br>6. Trace of agent's movement and replanning events. |
+| **Input Requirements** | True 2D Map array, start & goal coordinates |
+| **Expected Output** | Trace of agent's movement and replanning events |
+| **Constraints / Conditions** | Replan only when blocked |
+| **Core AI Concept** | Dynamic A* replanning, Freespace Assumption, Incremental Heuristic Search |
+| **Python Concepts Tested** | State persistence, nested algorithm calls, priority queues (`heapq`), dataclasses |
+| **Expected Algorithm** | Iterative A* Replanning (with canonical D* Lite challenge) |
+| **Recommended Libraries** | `heapq`, `dataclasses`, `typing`, `math` |
+| **Complexity Expectation** | High (Multiple A* executions across dynamic replanning events) |
+| **Sample Input** | 5x5 Grid with hidden wall block at (2, 3) on direct path |
+| **Sample Output** | `Moved to (2,2). Obstacle detected at (2,3). Replanning...` |
+| **University Practical Importance** | Advanced Viva Topics: • Cost of replanning from scratch • Incremental search algorithms |
+| **Optional Challenge** | Full D* Lite implementation with dual-key priority queues ($k_1, k_2, k_m$) |
+
+#### Theoretical Foundations
+
+##### 1. The Freespace Assumption (Optimism in the Face of Uncertainty)
+In real-world mobile robotics, an agent does not possess omniscience regarding obstacles ahead. Under the **Freespace Assumption**, all unobserved terrain is optimistically assumed traversable ($c(u, v) = 1.0$).
+- Guarantees speculative shortest paths.
+- Avoids preemptive paralysis or unnecessary detours based on unfounded assumptions.
+- Requires empirical sensory confirmation before abandoning a speculative trajectory.
+
+##### 2. Cost of Replanning from Scratch (Repeated A*)
+When an empirical obstacle blocks the remaining path:
+1. Update internal map: $M_{\text{agent}}[\text{obs}] \leftarrow 1$.
+2. Discard previous search states.
+3. Re-run A* from current position $s_{\text{curr}}$ to goal $s_{\text{goal}}$.
+
+$$\text{Time Complexity: } \mathcal{O}(K \cdot (|V| \log |V| + |E|))$$
+Where $K$ is the number of replanning events and $|V| = R \times C$. Because repeated A* discards prior g-values and search trees, it re-expands redundant nodes across subgraphs unaffected by the new obstacle.
+
+##### 3. Incremental Heuristic Search: D* Lite
+Formulated by Sven Koenig and Maxim Likhachev (2002), **D* Lite** performs incremental search by searching **backwards from goal to current state**:
+- Rooting search at $s_{\text{goal}}$ means the shortest path tree remains valid as the agent moves toward the goal.
+- Tracks $g(s)$ and $rhs(s) = \min_{s' \in \text{Succ}(s)} (c(s, s') + g(s'))$.
+- Maintains priority queue sorted lexicographically by keys:
+  $$k(s) = [k_1(s), k_2(s)] = [\min(g(s), rhs(s)) + h(s_{\text{curr}}, s) + k_m, \min(g(s), rhs(s))]$$
+- When an obstacle is discovered, D* Lite only recomputes nodes that became locally inconsistent ($g(s) \ne rhs(s)$), saving up to 80%+ of expansions on large maps.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Agent as "Pathfinding Agent"
+    participant Sensor as "Onboard Sensor"
+    participant Belief as "Agent Map (Belief)"
+    participant Ground as "True Map (Hidden)"
+    participant Planner as "A* / D* Lite Planner"
+
+    Agent->>Planner: Compute speculative path on empty map
+    Planner-->>Agent: Initial path: [(2,1), (2,2), (2,3), (2,4)]
+    Agent->>Agent: Move to (2,2)
+    Agent->>Sensor: Scan surroundings (radius = 1)
+    Sensor->>Ground: Query True Map cell (2,3)
+    Ground-->>Sensor: Obstacle detected at (2,3)!
+    Sensor-->>Agent: Report newly discovered obstacle (2,3)
+    Agent->>Belief: Update Agent Map[(2,3)] = 1
+    Note over Agent,Planner: Constraint: Replan ONLY when blocked (2,3 is on active path)
+    Agent->>Planner: Trigger Replan from (2,2) to (2,4)
+    Planner-->>Agent: New optimal path: [(2,2), (1,2), (1,3), (1,4), (2,4)]
+    Agent->>Agent: Follow new path to goal (2,4)
+```
+
+#### Dual-Map ASCII Visualization
+
+```text
+┌───────────────┬───────────────┐
+│ TRUE PHYSICAL MAP │ AGENT BELIEF MAP │
+├───────────────┼───────────────┤
+│ 0           │ 0           │
+│ 1     · · · │ 1     · · · │
+│ 2   A · X G │ 2   A · # G │
+│ 3           │ 3           │
+│ 4           │ 4           │
+└───────────────┴───────────────┘
+Legend: [A] Agent  [G] Goal  [X] Hidden Wall  [#] Discovered Wall  [*] Plan  [·] Path
+```
+
+#### Multi-Algorithm Benchmark Comparison
+
+| Metric | Iterative A* | D* Lite (Incremental) |
+| :--- | :--- | :--- |
+| **Simulation Outcome** | SUCCESS | SUCCESS |
+| **Path Cost Parity** | 5.00 | 5.00 |
+| **Movement Steps** | 5 | 5 |
+| **Replanning Cycles** | 1 | 1 |
+| **Search Strategy** | Forward from $s_{\text{curr}}$ | Backward from $s_{\text{goal}}$ |
+| **State Reuse** | None (Discards search tree) | Reuses consistent $g$ & $rhs$ values |
+
+#### University Viva Voce Examination Guide
+
+##### Q1: What is the Freespace Assumption in autonomous pathfinding?
+- **Answer**:
+  The Freespace Assumption dictates that an agent initially assumes all unobserved terrain is free of obstacles. This guarantees the agent plans the shortest possible speculative route. The agent only diverts when physical sensors empirically confirm an obstacle, avoiding overly conservative paralysis.
+
+##### Q2: What is the primary computational bottleneck of Iterative A* Replanning?
+- **Answer**:
+  Iterative A* replans from scratch every time an obstacle blocks the current trajectory. It discards all prior search states (priority queues, g-costs, parent pointers) and restarts graph expansion. For a grid of $N$ cells with $K$ obstacle discoveries, its complexity scales as $\mathcal{O}(K \cdot N \log N)$. Most expansions are redundant because only a small subgraph is genuinely affected by localized obstacles.
+
+##### Q3: Why does D* Lite search backwards from Goal to Start rather than Start to Goal?
+- **Answer**:
+  In a dynamic environment, the goal coordinate is typically fixed while the agent's current position ($s_{\text{start}}$) continuously changes as it moves. By rooting the search tree at the stationary goal, the shortest path tree remains valid as the agent advances. If edge costs do not change along the path, the agent can simply follow the gradient of $g$-values without executing any search at all.
+
+##### Q4: Explain the difference between $g(s)$ and $rhs(s)$ in D* Lite.
+- **Answer**:
+  - $g(s)$ is the currently recorded distance estimate from vertex $s$ to the goal.
+  - $rhs(s)$ is the *one-step lookahead cost*, defined as $rhs(s) = \min_{s' \in \text{Succ}(s)} (c(s, s') + g(s'))$.
+  A state is *locally consistent* when $g(s) = rhs(s)$. When an obstacle alters edge costs, $rhs(s)$ diverges from $g(s)$, signaling that state $s$ is locally inconsistent and must be updated in the priority queue.
+
+##### Q5: Under what condition should an agent replan in Dynamic A*?
+- **Answer**:
+  Under the "Replan Only When Blocked" condition, discovery of an obstacle does NOT automatically warrant replanning. If an obstacle is detected in the environment but does not lie on the agent's currently planned remaining trajectory, the existing plan remains optimal and valid. Replanning is triggered exclusively when the newly discovered obstacle intersects or invalidates the active route.
 
 ---
 
