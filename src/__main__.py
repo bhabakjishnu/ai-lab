@@ -271,6 +271,22 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 35: A* with Octile Distance Heuristic (8-Directional Movement)",
     )
 
+    # Dynamic A* Replanning & D* Lite runner
+    subparsers.add_parser(
+        "dynamic-astar",
+        aliases=[
+            "astar-dynamic",
+            "a-star-dynamic",
+            "dynamic-replanning",
+            "astar-replanning",
+            "dstar-lite",
+            "dstar",
+            "q36",
+            "question36",
+        ],
+        help="Run Question 36: A* Search with Dynamic Map Updates & D* Lite",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -407,6 +423,15 @@ def main(argv: Optional[List[str]] = None) -> None:
         "octile",
         "q35",
         "question35",
+        "dynamic-astar",
+        "astar-dynamic",
+        "a-star-dynamic",
+        "dynamic-replanning",
+        "astar-replanning",
+        "dstar-lite",
+        "dstar",
+        "q36",
+        "question36",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -591,6 +616,20 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_a_star_octile_distance import main as astar_octile_main
             sys.argv = [sys.argv[0]] + remaining
             astar_octile_main()
+        elif cmd in (
+            "dynamic-astar",
+            "astar-dynamic",
+            "a-star-dynamic",
+            "dynamic-replanning",
+            "astar-replanning",
+            "dstar-lite",
+            "dstar",
+            "q36",
+            "question36",
+        ):
+            from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_main
+            sys.argv = [sys.argv[0]] + remaining
+            dynamic_astar_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

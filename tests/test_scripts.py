@@ -51,6 +51,7 @@ from scripts.run_ucs_vs_astar_comparison import main as ucs_vs_astar_script_main
 from scripts.run_admissible_heuristic_validator import main as admissible_validator_script_main
 from scripts.run_consistent_heuristic_validator import main as consistent_validator_script_main
 from scripts.run_a_star_octile_distance import main as astar_octile_script_main
+from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2507,6 +2508,115 @@ class TestScriptExecution(unittest.TestCase):
             "octile",
             "q35",
             "question35",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            out = stdout_trap.getvalue()
+            self.assertEqual(out.strip(), expected_sample)
+
+    def test_a_star_dynamic_replanning_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 36: A* Search with Dynamic Map Updates."""
+        expected_sample = "Moved to (2,2). Obstacle detected at (2,3). Replanning..."
+
+        # 1. Exact sample mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertEqual(out.strip(), expected_sample)
+
+        # 2. Default execution with trace and dual-map
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("DYNAMIC PATHFINDING TRACE: ITERATIVE A*", out)
+        self.assertIn("SUCCESS", out)
+        self.assertIn("TRUE PHYSICAL MAP", out)
+        self.assertIn("AGENT BELIEF MAP", out)
+
+        # 3. Comparative benchmark mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--compare"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("BENCHMARK: ITERATIVE A* REPLANNING vs. D* LITE", out)
+        self.assertIn("Iterative A*", out)
+        self.assertIn("D* Lite", out)
+
+        # 4. Dual-map mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--dual-map"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("TRUE PHYSICAL MAP", out)
+        self.assertIn("AGENT BELIEF MAP", out)
+
+        # 5. Canonical benchmarks
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--benchmarks"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("CANONICAL DYNAMIC PATHFINDING BENCHMARK SUITE", out)
+        self.assertIn("Syllabus Sample Input", out)
+        self.assertIn("Corridor Trap Benchmark", out)
+
+        # 6. D* Lite execution
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--dstar"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("DYNAMIC PATHFINDING TRACE: D* LITE", out)
+        self.assertIn("SUCCESS", out)
+
+        # 7. Theory output
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--theory"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("Freespace Assumption", out)
+        self.assertIn("Repeated A* from Scratch", out)
+        self.assertIn("D* Lite", out)
+
+        # 8. Viva guide
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--viva"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("University Viva Voce Examination Guide", out)
+        self.assertIn("Freespace Assumption", out)
+
+        # 9. JSON output
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_a_star_dynamic_replanning.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                dynamic_astar_script_main()
+        out = stdout_trap.getvalue()
+        data = json.loads(out)
+        self.assertTrue(data["success"])
+        self.assertEqual(data["total_steps"], 5)
+        self.assertEqual(data["replan_count"], 1)
+
+        # 10. Top-level CLI dispatcher & aliases
+        for cmd in (
+            "dynamic-astar",
+            "astar-dynamic",
+            "a-star-dynamic",
+            "dynamic-replanning",
+            "astar-replanning",
+            "dstar-lite",
+            "dstar",
+            "q36",
+            "question36",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
