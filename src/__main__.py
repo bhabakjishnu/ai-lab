@@ -287,6 +287,20 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 36: A* Search with Dynamic Map Updates & D* Lite",
     )
 
+    # Missionaries and Cannibals using A* runner
+    subparsers.add_parser(
+        "missionaries-cannibals-astar",
+        aliases=[
+            "mc-astar",
+            "astar-mc",
+            "missionaries-astar",
+            "mc-a-star",
+            "q37",
+            "question37",
+        ],
+        help="Run Question 37: Missionaries and Cannibals using A* and Admissible Heuristics",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -432,6 +446,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         "dstar",
         "q36",
         "question36",
+        "missionaries-cannibals-astar",
+        "mc-astar",
+        "astar-mc",
+        "missionaries-astar",
+        "mc-a-star",
+        "q37",
+        "question37",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -630,6 +651,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_main
             sys.argv = [sys.argv[0]] + remaining
             dynamic_astar_main()
+        elif cmd in (
+            "missionaries-cannibals-astar",
+            "mc-astar",
+            "astar-mc",
+            "missionaries-astar",
+            "mc-a-star",
+            "q37",
+            "question37",
+        ):
+            from scripts.run_missionaries_cannibals_astar import main as mc_astar_main
+            sys.argv = [sys.argv[0]] + remaining
+            mc_astar_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

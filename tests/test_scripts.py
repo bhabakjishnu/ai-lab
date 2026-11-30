@@ -52,6 +52,7 @@ from scripts.run_admissible_heuristic_validator import main as admissible_valida
 from scripts.run_consistent_heuristic_validator import main as consistent_validator_script_main
 from scripts.run_a_star_octile_distance import main as astar_octile_script_main
 from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_script_main
+from scripts.run_missionaries_cannibals_astar import main as mc_astar_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2617,6 +2618,115 @@ class TestScriptExecution(unittest.TestCase):
             "dstar",
             "q36",
             "question36",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            out = stdout_trap.getvalue()
+            self.assertEqual(out.strip(), expected_sample)
+
+    def test_missionaries_cannibals_astar_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 37: Missionaries & Cannibals using A*."""
+        expected_sample = "Optimal solution found in 11 trips."
+
+        # 1. Exact sample mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertEqual(out.strip(), expected_sample)
+
+        # 2. Default execution with step-by-step trace
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("OPTIMAL MISSIONARIES & CANNIBALS SOLUTION (A*)", out)
+        self.assertIn("Goal Reached: (0, 0, 'Right') in 11 boat trips!", out)
+        self.assertIn("Step 1:", out)
+        self.assertIn("Step 11:", out)
+
+        # 3. Direct comparison mode with BFS
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--compare"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("BENCHMARK: A* SEARCH (CUSTOM HEURISTICS) vs. STANDARD BFS", out)
+        self.assertIn("BFS (Uninformed)", out)
+        self.assertIn("Relaxed Capacity", out)
+
+        # 4. Automated mathematical verification mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--verify"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("AUTOMATED MATHEMATICAL ADMISSIBILITY & CONSISTENCY AUDIT", out)
+        self.assertIn("PASSED (100% Admissible & Consistent)", out)
+
+        # 5. Visual river crossing progression
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--visual"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("RIVER-CROSSING VISUAL PROGRESSION", out)
+        self.assertIn("Start : [MMM CCC]", out)
+        self.assertIn("Trip 11", out)
+
+        # 6. Formal state space structural analysis
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--state-space"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("STATE-SPACE STRUCTURAL ANALYSIS", out)
+        self.assertIn("32 states", out)
+        self.assertIn("20 states are safe", out)
+        self.assertIn("16 safe states are reachable", out)
+
+        # 7. Theoretical foundations
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--theory"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("THEORETICAL FOUNDATIONS", out)
+        self.assertIn("Relaxed Problem", out)
+        self.assertIn("Triangle Inequality", out)
+
+        # 8. Viva Voce examination guide
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--viva"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("UNIVERSITY VIVA VOCE EXAMINATION GUIDE", out)
+        self.assertIn("What is the core state representation", out)
+
+        # 9. Structured JSON output
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_missionaries_cannibals_astar.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                mc_astar_script_main()
+        out = stdout_trap.getvalue()
+        data = json.loads(out)
+        self.assertTrue(data["success"])
+        self.assertEqual(data["total_trips"], 11)
+        self.assertEqual(len(data["transitions"]), 11)
+
+        # 10. Top-level CLI dispatcher & aliases
+        for cmd in (
+            "missionaries-cannibals-astar",
+            "mc-astar",
+            "astar-mc",
+            "missionaries-astar",
+            "mc-a-star",
+            "q37",
+            "question37",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):

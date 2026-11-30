@@ -74,6 +74,7 @@ ai-lab/
 │   ├── consistent_heuristic_validator.ipynb # Question 34: Consistent Heuristic Validator & Viva guide
 │   ├── a_star_octile_distance.ipynb     # Question 35: A* with Octile Distance Heuristic & Viva guide
 │   ├── a_star_dynamic_replanning.ipynb  # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
+│   ├── missionaries_cannibals_astar.ipynb # Question 37: Missionaries & Cannibals using A* Search & Viva guide
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -111,6 +112,7 @@ ai-lab/
 │   ├── run_consistent_heuristic_validator.py # CLI & runner for Question 34 (Consistent Heuristic Validator via Triangle Inequality)
 │   ├── run_a_star_octile_distance.py   # CLI & runner for Question 35 (A* with Octile Distance Heuristic & 8-Way Movement)
 │   ├── run_a_star_dynamic_replanning.py # CLI & runner for Question 36 (A* with Dynamic Map Updates & D* Lite)
+│   ├── run_missionaries_cannibals_astar.py # CLI & runner for Question 37 (Missionaries & Cannibals A* Search & Heuristics)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -151,6 +153,7 @@ ai-lab/
 │   ├── consistent_heuristic_validator.py # Question 34: Consistent Heuristic Validator (Monotonicity & Triangle Inequality Analysis)
 │   ├── a_star_octile_distance.py        # Question 35: A* with Octile Distance Heuristic, 8-Directional Movement & Corner Wall Squeeze
 │   ├── a_star_dynamic_replanning.py     # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
+│   ├── missionaries_cannibals_astar.py  # Question 37: Missionaries & Cannibals using A* and Admissible Heuristics
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -189,6 +192,7 @@ ai-lab/
 │   ├── test_consistent_heuristic_validator.py # Unit tests for Question 34 Consistent Heuristic Validator, Induction Proof & Table
 │   ├── test_a_star_octile_distance.py   # Unit tests for Question 35 A* Octile Search, 8-Way Successors, Corner Pinch & Viva Topics
 │   ├── test_a_star_dynamic_replanning.py # Unit tests for Question 36 Dynamic A* Replanning, D* Lite & Freespace Assumption
+│   ├── test_missionaries_cannibals_astar.py # Unit tests for Question 37 Missionaries & Cannibals A*, Admissibility & Consistency
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -4889,6 +4893,187 @@ Legend: [A] Agent  [G] Goal  [X] Hidden Wall  [#] Discovered Wall  [*] Plan  [·
 ##### Q5: Under what condition should an agent replan in Dynamic A*?
 - **Answer**:
   Under the "Replan Only When Blocked" condition, discovery of an obstacle does NOT automatically warrant replanning. If an obstacle is detected in the environment but does not lie on the agent's currently planned remaining trajectory, the existing plan remains optimal and valid. Replanning is triggered exclusively when the newly discovered obstacle intersects or invalidates the active route.
+
+---
+
+### Question 37: Missionaries and Cannibals using A*
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Informed Search and Heuristics |
+| **Difficulty** | 🔴 Expert |
+| **Practical Type** | Advanced Problem Solving |
+| **Problem Statement** | Solve the Missionaries and Cannibals problem using the A* algorithm. You must invent an admissible heuristic for this problem (e.g., $h(n) = (M_{left} + C_{left}) / 2$) and demonstrate that A* finds the optimal solution. |
+| **Task Requirements** | 1. Define state space and transitions.<br>2. Implement custom heuristic.<br>3. Apply A* search.<br>4. Compare node expansions to standard BFS. |
+| **Input Requirements** | None (default initial state $3M, 3C, \text{Left}$) |
+| **Expected Output** | Optimal sequence of moves and cost |
+| **Constraints / Conditions** | Heuristic must not overestimate trips ($h(n) \le h^*(n)$) |
+| **Core AI Concept** | Custom Heuristic Design for abstract spaces, Relaxed Problems, Admissibility, Monotonicity |
+| **Python Concepts Tested** | Object representation, priority queues (`heapq`), immutable state dataclasses |
+| **Expected Algorithm** | A* Search Algorithm ($f(n) = g(n) + h(n)$) |
+| **Recommended Libraries** | `heapq`, `dataclasses`, `typing`, `math` |
+| **Complexity Expectation** | Low (Small state space: 32 total, 20 safe, 16 reachable states) |
+| **Sample Input** | Execute |
+| **Sample Output** | `Optimal solution found in 11 trips.` |
+| **University Practical Importance** | Viva Important: • Deriving heuristics from relaxed problems • Admissibility of the chosen heuristic |
+| **Optional Challenge** | Prove mathematically why your heuristic is admissible in comments |
+
+#### Theoretical Foundations
+
+##### 1. Problem Formulation and Conservation of Mass
+Three missionaries ($M$) and three cannibals ($C$) must cross from the left bank to the right bank of a river using a 2-person boat ($1 \le \text{passengers} \le 2$).
+- **State Representation**: $(M_{left}, C_{left}, \text{Boat})$ where $M_{left}, C_{left} \in \{0, 1, 2, 3\}$ and $\text{Boat} \in \{\text{'Left'}, \text{'Right'}\}$.
+- **Conservation of Mass**: $M_{right} = 3 - M_{left}$ and $C_{right} = 3 - C_{left}$.
+- **Safety Invariant**: On either bank, if $M > 0$, then $M \ge C$.
+
+##### 2. The 5 Canonical Boat Moves
+1. **1M** : $(1, 0)$ - 1 Missionary
+2. **2M** : $(2, 0)$ - 2 Missionaries
+3. **1C** : $(0, 1)$ - 1 Cannibal
+4. **2C** : $(0, 2)$ - 2 Cannibals
+5. **1M1C** : $(1, 1)$ - 1 Missionary and 1 Cannibal
+
+##### 3. Deriving Admissible Heuristics from Relaxed Problems
+An admissible heuristic $h(n)$ can be systematically derived by defining a relaxed problem whose constraint set is a subset of the original problem:
+- **Heuristic 1 (Relaxed Boat Capacity - Syllabus Standard)**:
+  Relax the cannibal safety rule and assume the boat can return empty or teleport back.
+  Because each trip from left to right can transport at most 2 passengers, transporting $N_{left} = M_{left} + C_{left}$ people requires at least:
+  $$h_1(n) = \frac{M_{left} + C_{left}}{2}$$
+- **Heuristic 2 (Ceiling Capacity)**:
+  Since the count of boat trips must be an integer:
+  $$h_2(n) = \lceil \frac{M_{left} + C_{left}}{2} \rceil$$
+  Because $h_2(n) \ge h_1(n)$ and $h_2(n) \le h^*(n)$, $h_2$ strictly dominates $h_1$.
+- **Heuristic 3 (Relaxed Ferry Problem - Return-Aware)**:
+  Relax only the cannibal eating constraint, but preserve boat capacity $\le 2$ and mandatory return trips:
+  $$h_3(n) = \begin{cases} 0 & \text{if } N=0 \text{ and boat='Right'} \\ 1 & \text{if } N \le 2 \text{ and boat='Left'} \\ 2N - 3 & \text{if } N \ge 2 \text{ and boat='Left'} \\ 2N & \text{if } N \ge 1 \text{ and boat='Right'} \end{cases}$$
+
+##### 4. Mathematical Proof of Admissibility and Consistency
+1. **Admissibility**:
+   At goal, $h(0, 0, \text{'Right'}) = 0 \le h^*(goal) = 0$.
+   On any legal forward trip, at most $k \le 2$ people cross from Left to Right, decreasing $N_{left}$ by at most 2.
+   Therefore, at least $\lceil N_{left}/2 \rceil \ge N_{left}/2$ trips are mathematically required. Hence $h(n) \le h^*(n)$ everywhere.
+2. **Consistency (Triangle Inequality)**:
+   For any step from $n$ to $n'$:
+   - Forward crossing ($L \to R$): $N' = N - k \implies h(n) - h(n') = k/2 \le 1 = c$.
+   - Return crossing ($R \to L$): $N' = N + k \implies h(n) - h(n') = -k/2 \le 0 < 1 = c$.
+   Hence $h(n) \le c(n, a, n') + h(n')$ holds across all transitions.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Left as "Left Riverbank"
+    participant Boat as "Boat (Cap <= 2)"
+    actor Right as "Right Riverbank"
+
+    Note over Left,Right: Initial State: (3M, 3C, Left)
+    Left->>Boat: Board 2 Cannibals (2C)
+    Boat->>Right: Trip 1: 2C cross right -> (3M, 1C) on Left, (2C) on Right
+    Right->>Boat: 1 Cannibal returns (1C)
+    Boat->>Left: Trip 2: 1C returns left -> (3M, 2C) on Left, (1C) on Right
+    Left->>Boat: Board 2 Cannibals (2C)
+    Boat->>Right: Trip 3: 2C cross right -> (3M, 0C) on Left, (3C) on Right
+    Right->>Boat: 1 Cannibal returns (1C)
+    Boat->>Left: Trip 4: 1C returns left -> (3M, 1C) on Left, (2C) on Right
+    Left->>Boat: Board 2 Missionaries (2M)
+    Boat->>Right: Trip 5: 2M cross right -> (1M, 1C) on Left, (2M, 2C) on Right
+    Right->>Boat: 1 Missionary & 1 Cannibal return (1M1C)
+    Boat->>Left: Trip 6: 1M1C returns left -> (2M, 2C) on Left, (1M, 1C) on Right
+    Left->>Boat: Board 2 Missionaries (2M)
+    Boat->>Right: Trip 7: 2M cross right -> (0M, 2C) on Left, (3M, 1C) on Right
+    Right->>Boat: 1 Cannibal returns (1C)
+    Boat->>Left: Trip 8: 1C returns left -> (0M, 3C) on Left, (3M, 0C) on Right
+    Left->>Boat: Board 2 Cannibals (2C)
+    Boat->>Right: Trip 9: 2C cross right -> (0M, 1C) on Left, (3M, 2C) on Right
+    Right->>Boat: 1 Cannibal returns (1C)
+    Boat->>Left: Trip 10: 1C returns left -> (0M, 2C) on Left, (3M, 1C) on Right
+    Left->>Boat: Board 2 Cannibals (2C)
+    Boat->>Right: Trip 11: 2C cross right -> (0M, 0C) on Left, (3M, 3C) on Right
+    Note over Left,Right: Goal Reached: (0, 0, Right) in 11 trips!
+```
+
+#### Multi-Algorithm Benchmark Comparison
+
+| Algorithm / Heuristic | Optimal Trips | Path Cost | Nodes Expanded | Nodes Generated | Peak Frontier | Time (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BFS (Uninformed)** | 11 | 11 | 15 | 31 | 3 | ~0.10 ms |
+| **A\* ($h_1$: Relaxed Capacity)** | 11 | 11 | 14 | 29 | 3 | ~0.09 ms |
+| **A\* ($h_2$: Ceiling Capacity)** | 11 | 11 | 14 | 29 | 3 | ~0.08 ms |
+| **A\* ($h_3$: Relaxed Ferry)** | 11 | 11 | 13 | 28 | 4 | ~0.08 ms |
+| **A\* ($h_0$: Zero Heuristic)** | 11 | 11 | 15 | 31 | 3 | ~0.08 ms |
+
+#### River-Crossing Visual Progression
+
+```text
+  Left Bank             River (Boat)             Right Bank
+----------------------------------------------------------------------------
+Start : [MMM CCC] \_B_/ ~~~~~~ [       ]
+Trip  1 (>>> 2C  ): [MMM C  ] ~~~~~~ \_B_/ [     CC]
+Trip  2 (<<< 1C  ): [MMM CC ] \_B_/ ~~~~~~ [      C]
+Trip  3 (>>> 2C  ): [MMM    ] ~~~~~~ \_B_/ [    CCC]
+Trip  4 (<<< 1C  ): [MMM C  ] \_B_/ ~~~~~~ [     CC]
+Trip  5 (>>> 2M  ): [M   C  ] ~~~~~~ \_B_/ [ MM  CC]
+Trip  6 (<<< 1M1C): [MM  CC ] \_B_/ ~~~~~~ [  M   C]
+Trip  7 (>>> 2M  ): [    CC ] ~~~~~~ \_B_/ [MMM   C]
+Trip  8 (<<< 1C  ): [    CCC] \_B_/ ~~~~~~ [MMM    ]
+Trip  9 (>>> 2C  ): [    C  ] ~~~~~~ \_B_/ [MMM  CC]
+Trip 10 (<<< 1C  ): [    CC ] \_B_/ ~~~~~~ [MMM   C]
+Trip 11 (>>> 2C  ): [       ] ~~~~~~ \_B_/ [MMM CCC]
+```
+
+#### University Viva Voce Examination Guide
+
+##### Q1: What is the core state representation for Missionaries & Cannibals?
+- **Answer**:
+  A 3-tuple `(M_left, C_left, Boat_pos)` where `M_left` is the number of missionaries on the left bank (0..3), `C_left` is the number of cannibals on the left bank (0..3), and `Boat_pos` indicates whether the boat is on the 'Left' or 'Right' bank. The right bank population is implicitly determined by conservation of mass: $M_{right} = 3 - M_{left}$ and $C_{right} = 3 - C_{left}$.
+
+##### Q2: How do you derive an admissible heuristic from a relaxed problem?
+- **Answer**:
+  By systematically removing constraints from the original problem formulation. Because removing constraints adds edges or shortcuts to the state graph, the optimal solution cost in the relaxed problem cannot exceed the optimal cost in the original problem. For Missionaries & Cannibals, ignoring the cannibal safety rule and boat return logistics yields $h(n) = (M_{left} + C_{left}) / 2$, which is provably admissible.
+
+##### Q3: Is $h(n) = (M_{left} + C_{left}) / 2$ admissible and consistent?
+- **Answer**:
+  Yes, both! It is admissible because every boat trip transports at most 2 people, so at least $(M+C)/2$ trips are strictly required to clear the left bank, never overestimating $h^*(n)$. It is consistent because forward trips reduce $(M+C)$ by at most 2, giving $\Delta h \le 1 = \text{step\_cost}$, and return trips increase $(M+C)$, giving $\Delta h < 0 \le \text{step\_cost}$. The triangle inequality holds everywhere.
+
+##### Q4: How does A* search compare to standard BFS on this problem?
+- **Answer**:
+  While both find the globally optimal 11-trip solution (since all step costs are uniform $c=1$), standard BFS searches blindly in concentric circles, expanding 15 nodes. A* uses heuristic guidance to prioritize nodes with lower estimated remaining cost, reducing expansions to 13-14 nodes.
+
+##### Q5: What is the size of the Missionaries & Cannibals state space?
+- **Answer**:
+  Combinatorially, there are $4 \times 4 \times 2 = 32$ total states. Exactly 20 states satisfy the cannibal safety constraint. Starting from $(3, 3, \text{'Left'})$, exactly 16 safe states are reachable. The optimal solution requires exactly 11 boat trips (12 states total).
+
+#### Command-Line Execution Examples
+
+```bash
+# 1. Exact syllabus sample output
+python scripts/run_missionaries_cannibals_astar.py --sample
+
+# 2. Top-level CLI module execution via aliases
+python -m src missionaries-cannibals-astar --sample
+python -m src mc-astar --sample
+python -m src q37 --sample
+
+# 3. Direct comparison between A* heuristics and standard BFS
+python scripts/run_missionaries_cannibals_astar.py --compare
+
+# 4. Automated mathematical proof verification (admissibility & consistency audit)
+python scripts/run_missionaries_cannibals_astar.py --verify
+
+# 5. Full ASCII river-crossing visual progression
+python scripts/run_missionaries_cannibals_astar.py --visual
+
+# 6. Formal state-space structural breakdown
+python scripts/run_missionaries_cannibals_astar.py --state-space
+
+# 7. University Viva Voce examination guide
+python scripts/run_missionaries_cannibals_astar.py --viva
+
+# 8. Deep theoretical analysis and proof derivations
+python scripts/run_missionaries_cannibals_astar.py --theory
+
+# 9. Structured JSON output
+python scripts/run_missionaries_cannibals_astar.py --json
+```
 
 ---
 
