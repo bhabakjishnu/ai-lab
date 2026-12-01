@@ -77,6 +77,7 @@ ai-lab/
 │   ├── missionaries_cannibals_astar.ipynb # Question 37: Missionaries & Cannibals using A* Search & Viva guide
 │   ├── hill_climbing_1d.ipynb           # Question 38: Simple Hill Climbing (1D Optimization) & Matplotlib Visualization
 │   ├── hill_climbing_2d.ipynb           # Question 39: Steepest-Descent Hill Climbing on the 2D Sphere Function
+│   ├── stochastic_hill_climbing.ipynb   # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -117,6 +118,7 @@ ai-lab/
 │   ├── run_missionaries_cannibals_astar.py # CLI & runner for Question 37 (Missionaries & Cannibals A* Search & Heuristics)
 │   ├── run_hill_climbing_1d.py          # CLI & runner for Question 38 (Simple Hill Climbing 1D Optimization)
 │   ├── run_hill_climbing_2d.py          # CLI & runner for Question 39 (2D Sphere Function Minimization)
+│   ├── run_stochastic_hill_climbing.py  # CLI & runner for Question 40 (Stochastic Hill Climbing on x*sin(x))
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -160,6 +162,7 @@ ai-lab/
 │   ├── missionaries_cannibals_astar.py  # Question 37: Missionaries & Cannibals using A* and Admissible Heuristics
 │   ├── hill_climbing_1d.py              # Question 38: Simple Hill Climbing (1D Continuous Optimization) & Matplotlib Plotter
 │   ├── hill_climbing_2d.py              # Question 39: Steepest-Descent Hill Climbing on a 2D Sphere
+│   ├── stochastic_hill_climbing.py      # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -201,6 +204,7 @@ ai-lab/
 │   ├── test_missionaries_cannibals_astar.py # Unit tests for Question 37 Missionaries & Cannibals A*, Admissibility & Consistency
 │   ├── test_hill_climbing_1d.py         # Unit tests for Question 38 Simple Hill Climbing, Step Sizes, Local Maxima & Plotting
 │   ├── test_hill_climbing_2d.py         # Unit tests for Question 39 2D Hill Climbing and the sphere function
+│   ├── test_stochastic_hill_climbing.py # Unit tests for Question 40 Stochastic Hill Climbing & Steepest Ascent Comparison
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5221,6 +5225,54 @@ python scripts/run_hill_climbing_2d.py --start 0 0 --json
 # Run through the project CLI aliases
 python -m src hill-climbing-2d --sample
 python -m src q39 --sample
+```
+
+---
+
+### Question 40: Stochastic Hill Climbing
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟡 Intermediate |
+| **Practical Type** | Algorithm Modification |
+| **Problem Statement** | Modify Hill Climbing into Stochastic (First-Choice) Hill Climbing: generate neighbors randomly one at a time and immediately move to the first neighbor that improves $f(x) = x \sin(x)$. |
+| **Task Requirements** | Define $f(x)$; randomly generate one neighbor within a step radius; move immediately if better, otherwise try another random neighbor; limit failed attempts and max iterations to prevent infinite loops. |
+| **Input Requirements** | Max iterations limit (`--max-iterations`) and consecutive failed attempts limit (`--max-fails`) |
+| **Expected Output** | Peak coordinate and objective value found |
+| **Constraints / Conditions** | Do not evaluate all neighbors at once |
+| **Core AI Concept** | Stochastic Search, First-Choice Hill Climbing, efficiency vs. optimality |
+| **Python Concepts** | Random sampling, loop bounds, `random`, `math` |
+| **Complexity Expectation** | Time Complexity: $O(\text{Iterations})$ |
+| **Sample Input** | `Max fails = 100` |
+| **Sample Output** | `Peak found at x = 7.97` |
+| **Viva Topics** | Why use Stochastic over Steepest Ascent?; Search space dimensionality |
+| **Optional Challenge** | Compare execution time with Steepest Ascent (`--compare`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/stochastic_hill_climbing.py`](src/stochastic_hill_climbing.py)
+- **CLI Runner**: [`scripts/run_stochastic_hill_climbing.py`](scripts/run_stochastic_hill_climbing.py)
+- **Notebook**: [`notebooks/stochastic_hill_climbing.ipynb`](notebooks/stochastic_hill_climbing.ipynb)
+- **Unit Tests**: [`tests/test_stochastic_hill_climbing.py`](tests/test_stochastic_hill_climbing.py)
+- Evaluates exactly one random candidate per iteration within `[-step_radius, +step_radius]` and stops once `max_fails` consecutive rejections or `max_iterations` total evaluations are reached.
+
+```bash
+# Run the syllabus sample (Max fails = 100)
+python scripts/run_stochastic_hill_climbing.py --sample
+
+# Run full trace and ASCII plot
+python scripts/run_stochastic_hill_climbing.py --max-fails 100 --visual
+
+# Optional challenge: compare execution time with Steepest Ascent
+python scripts/run_stochastic_hill_climbing.py --compare --compare-neighbors 200
+
+# Save Matplotlib visualization or request structured JSON
+python scripts/run_stochastic_hill_climbing.py --save-plot data/processed/stochastic_hc.png
+python scripts/run_stochastic_hill_climbing.py --json
+
+# Run through the project CLI aliases
+python -m src stochastic-hill-climbing --sample
+python -m src q40 --sample
 ```
 
 ---
