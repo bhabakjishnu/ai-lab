@@ -56,6 +56,7 @@ from scripts.run_a_star_octile_distance import main as astar_octile_script_main
 from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_script_main
 from scripts.run_missionaries_cannibals_astar import main as mc_astar_script_main
 from scripts.run_hill_climbing_1d import main as hill_climbing_script_main
+from scripts.run_stochastic_hill_climbing import main as stochastic_hc_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2830,6 +2831,43 @@ class TestScriptExecution(unittest.TestCase):
             "hill-climbing-1d",
             "q38",
             "question38",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_stochastic_hill_climbing_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 40: Stochastic Hill Climbing."""
+        expected_sample = "Peak found at x = 7.97"
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_stochastic_hill_climbing.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                stochastic_hc_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys, "argv", ["run_stochastic_hill_climbing.py", "--compare", "--compare-trials", "5"]
+        ):
+            with patch("sys.stdout", stdout_trap):
+                stochastic_hc_script_main()
+        self.assertIn("STOCHASTIC VS. STEEPEST ASCENT BENCHMARK", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_stochastic_hill_climbing.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                stochastic_hc_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+
+        for cmd in (
+            "stochastic-hill-climbing",
+            "first-choice-hill-climbing",
+            "stochastic-hc",
+            "q40",
+            "question40",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):

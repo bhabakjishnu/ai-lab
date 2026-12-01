@@ -321,6 +321,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 39: Hill Climbing on the 2D Sphere Function",
     )
 
+    # Stochastic Hill Climbing (First-Choice Local Search) runner
+    subparsers.add_parser(
+        "stochastic-hill-climbing",
+        aliases=["first-choice-hill-climbing", "stochastic-hc", "q40", "question40"],
+        help="Run Question 40: Stochastic Hill Climbing on f(x) = x * sin(x)",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -483,6 +490,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         "hill-climb-2d",
         "q39",
         "question39",
+        "stochastic-hill-climbing",
+        "first-choice-hill-climbing",
+        "stochastic-hc",
+        "q40",
+        "question40",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -708,6 +720,16 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_hill_climbing_2d import main as hill_climbing_2d_main
             sys.argv = [sys.argv[0]] + remaining
             hill_climbing_2d_main()
+        elif cmd in (
+            "stochastic-hill-climbing",
+            "first-choice-hill-climbing",
+            "stochastic-hc",
+            "q40",
+            "question40",
+        ):
+            from scripts.run_stochastic_hill_climbing import main as stochastic_hc_main
+            sys.argv = [sys.argv[0]] + remaining
+            stochastic_hc_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining
