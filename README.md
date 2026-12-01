@@ -75,6 +75,7 @@ ai-lab/
 │   ├── a_star_octile_distance.ipynb     # Question 35: A* with Octile Distance Heuristic & Viva guide
 │   ├── a_star_dynamic_replanning.ipynb  # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   ├── missionaries_cannibals_astar.ipynb # Question 37: Missionaries & Cannibals using A* Search & Viva guide
+│   ├── hill_climbing_1d.ipynb           # Question 38: Simple Hill Climbing (1D Optimization) & Matplotlib Visualization
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -113,6 +114,7 @@ ai-lab/
 │   ├── run_a_star_octile_distance.py   # CLI & runner for Question 35 (A* with Octile Distance Heuristic & 8-Way Movement)
 │   ├── run_a_star_dynamic_replanning.py # CLI & runner for Question 36 (A* with Dynamic Map Updates & D* Lite)
 │   ├── run_missionaries_cannibals_astar.py # CLI & runner for Question 37 (Missionaries & Cannibals A* Search & Heuristics)
+│   ├── run_hill_climbing_1d.py          # CLI & runner for Question 38 (Simple Hill Climbing 1D Optimization)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -154,6 +156,7 @@ ai-lab/
 │   ├── a_star_octile_distance.py        # Question 35: A* with Octile Distance Heuristic, 8-Directional Movement & Corner Wall Squeeze
 │   ├── a_star_dynamic_replanning.py     # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   ├── missionaries_cannibals_astar.py  # Question 37: Missionaries & Cannibals using A* and Admissible Heuristics
+│   ├── hill_climbing_1d.py              # Question 38: Simple Hill Climbing (1D Continuous Optimization) & Matplotlib Plotter
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -193,6 +196,7 @@ ai-lab/
 │   ├── test_a_star_octile_distance.py   # Unit tests for Question 35 A* Octile Search, 8-Way Successors, Corner Pinch & Viva Topics
 │   ├── test_a_star_dynamic_replanning.py # Unit tests for Question 36 Dynamic A* Replanning, D* Lite & Freespace Assumption
 │   ├── test_missionaries_cannibals_astar.py # Unit tests for Question 37 Missionaries & Cannibals A*, Admissibility & Consistency
+│   ├── test_hill_climbing_1d.py         # Unit tests for Question 38 Simple Hill Climbing, Step Sizes, Local Maxima & Plotting
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5073,6 +5077,102 @@ python scripts/run_missionaries_cannibals_astar.py --theory
 
 # 9. Structured JSON output
 python scripts/run_missionaries_cannibals_astar.py --json
+```
+
+---
+
+### Question 38: Simple Hill Climbing (1D Optimization)
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟢 Beginner |
+| **Practical Type** | Optimization |
+| **Problem Statement** | Write a Python program using Hill Climbing to find the local maximum of a 1D mathematical continuous function, e.g., $f(x) = -x^2 + 4x$. The algorithm starts at a random $x$, generates small step neighbors, and moves to the neighbor with a higher $f(x)$ until no improvement can be made. |
+| **Task Requirements** | 1. Define objective function $f(x)$.<br>2. Generate local neighbors based on step size.<br>3. Update current state if neighbor is strictly better.<br>4. Terminate at local maximum. |
+| **Input Requirements** | Start value $x$, step size $\Delta$ |
+| **Expected Output** | The $x$ value of the maximum and $f(x)$ |
+| **Constraints / Conditions** | Terminate when slope flattens |
+| **Core AI Concept** | Hill Climbing, Objective Functions, Local Maxima |
+| **Python Concepts Tested** | Floating point math, `while` loops |
+| **Expected Algorithm** | Simple Hill Climbing |
+| **Recommended Libraries** | `math`, `random` (and `matplotlib` for visualization) |
+| **Complexity Expectation** | Time Complexity: Depends on step size ($O(\|x^* - x_0\| / \Delta)$); Space Complexity: $O(1)$ |
+| **Sample Input** | Start `x`: `0`, Step: `0.1` |
+| **Sample Output** | `Local Maximum at x = 2.0, f(x) = 4.0` |
+| **University Practical Importance** | High |
+| **Viva Topics** | Objective function vs Heuristic function; Concept of step size; Issue of local maxima |
+| **Optional Challenge** | Visualize the climb using `matplotlib` |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/hill_climbing_1d.py`](src/hill_climbing_1d.py)
+- **CLI Runner**: [`scripts/run_hill_climbing_1d.py`](scripts/run_hill_climbing_1d.py)
+- **Notebook**: [`notebooks/hill_climbing_1d.ipynb`](notebooks/hill_climbing_1d.ipynb)
+- **Unit Tests**: [`tests/test_hill_climbing_1d.py`](tests/test_hill_climbing_1d.py)
+
+1. **Simple Hill Climbing (First-Improvement)**:
+   - Generates immediate neighbors $[x - \Delta, x + \Delta]$ (respecting optional domain bounds).
+   - Moves immediately to the first neighbor $x'$ satisfying $f(x') > f(x)$.
+   - Terminates when both neighbors yield $f(x') \le f(x)$ (slope flattens at a local maximum or plateau).
+2. **Comparative Algorithms & Landscapes**:
+   - Includes **Steepest-Ascent Hill Climbing** and **Random-Restart Hill Climbing** to demonstrate escaping local maxima traps.
+   - Built-in benchmark functions: `quadratic` ($-x^2 + 4x$), `multimodal`, `double_peak` ($3e^{-(x-1)^2} + 5e^{-(x-4)^2}$), and `plateau`.
+3. **Optional Challenge (Visualization)**:
+   - Interactive & headless Matplotlib two-panel plotter (`plot_hill_climbing`) showing the objective curve, step trajectory, and convergence history, plus a terminal ASCII plotter (`--visual`).
+
+#### Step Size Trade-Off Benchmark (`f(x) = -x^2 + 4x`, `start_x = 0.33`)
+
+| Step Size ($\Delta$) | Best $x$ | Best $f(x)$ | Accepted Steps | Function Evaluations | Error $\|x - x^*\|$ |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| `1.0000` | `2.330000` | `3.891100` | 2 | 7 | `0.330000` |
+| `0.5000` | `1.830000` | `3.971100` | 3 | 9 | `0.170000` |
+| `0.1000` | `2.030000` | `3.999100` | 17 | 37 | `0.030000` |
+| `0.0500` | `1.980000` | `3.999600` | 33 | 69 | `0.020000` |
+| `0.0100` | `2.000000` | `4.000000` | 167 | 337 | `0.000000` |
+
+#### University Viva Voce Examination Guide
+
+##### Q1: What is the difference between an Objective Function and a Heuristic Function?
+- **Answer**:
+  An objective function $f(x)$ measures the true intrinsic quality/utility of a state to optimize directly (e.g., maximizing $f(x) = -x^2 + 4x$). A heuristic function $h(n)$ estimates the remaining cost from node $n$ to a goal state in informed pathfinding (such as A* or Greedy Best-First Search).
+
+##### Q2: How does step size ($\Delta$) affect Hill Climbing?
+- **Answer**:
+  Step size governs the trade-off between accuracy and computation time. A small $\Delta$ locates the peak precisely (error bounded by $\pm \Delta$) but requires $O(|x^* - x_0| / \Delta)$ iterations. A large $\Delta$ climbs quickly in fewer steps but risks overshooting the peak and stopping with lower precision.
+
+##### Q3: What is the issue of local maxima, and how can it be overcome?
+- **Answer**:
+  Because Hill Climbing is purely greedy and only moves uphill, it gets permanently trapped at any local peak whose immediate neighbors are lower, even if a higher global maximum exists elsewhere. Random-Restart Hill Climbing, Simulated Annealing, and Beam Search help overcome local maxima.
+
+#### Command-Line Execution Examples
+
+```bash
+# 1. Exact syllabus sample output
+python scripts/run_hill_climbing_1d.py --sample
+
+# 2. Top-level CLI module execution via aliases
+python -m src hill-climbing --sample
+python -m src hill-climb --sample
+python -m src q38 --sample
+
+# 3. Step-by-step trace and terminal ASCII trajectory plot
+python scripts/run_hill_climbing_1d.py --visual
+
+# 4. Compare step sizes (accuracy vs iteration count)
+python scripts/run_hill_climbing_1d.py --compare-steps
+
+# 5. Random-Restart Hill Climbing on asymmetric double-peak function
+python scripts/run_hill_climbing_1d.py --function double_peak --random-restart --restarts 10
+
+# 6. Optional Challenge: Save Matplotlib climb visualization
+python scripts/run_hill_climbing_1d.py --save-plot reports/hill_climbing_1d.png
+
+# 7. University Viva Voce guide & theoretical foundations
+python scripts/run_hill_climbing_1d.py --viva
+python scripts/run_hill_climbing_1d.py --theory
+
+# 8. Structured JSON output
+python scripts/run_hill_climbing_1d.py --json
 ```
 
 ---
