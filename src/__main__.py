@@ -301,6 +301,19 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 37: Missionaries and Cannibals using A* and Admissible Heuristics",
     )
 
+    # Simple Hill Climbing (1D Optimization) runner
+    subparsers.add_parser(
+        "hill-climbing",
+        aliases=[
+            "hill-climb",
+            "simple-hill-climbing",
+            "hill-climbing-1d",
+            "q38",
+            "question38",
+        ],
+        help="Run Question 38: Simple Hill Climbing (1D Continuous Optimization)",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -453,6 +466,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "mc-a-star",
         "q37",
         "question37",
+        "hill-climbing",
+        "hill-climb",
+        "simple-hill-climbing",
+        "hill-climbing-1d",
+        "q38",
+        "question38",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -663,6 +682,17 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_missionaries_cannibals_astar import main as mc_astar_main
             sys.argv = [sys.argv[0]] + remaining
             mc_astar_main()
+        elif cmd in (
+            "hill-climbing",
+            "hill-climb",
+            "simple-hill-climbing",
+            "hill-climbing-1d",
+            "q38",
+            "question38",
+        ):
+            from scripts.run_hill_climbing_1d import main as hill_climb_main
+            sys.argv = [sys.argv[0]] + remaining
+            hill_climb_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

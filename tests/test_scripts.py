@@ -6,7 +6,9 @@ execute cleanly with expected return codes and outputs.
 
 import io
 import json
+from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -53,6 +55,7 @@ from scripts.run_consistent_heuristic_validator import main as consistent_valida
 from scripts.run_a_star_octile_distance import main as astar_octile_script_main
 from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_script_main
 from scripts.run_missionaries_cannibals_astar import main as mc_astar_script_main
+from scripts.run_hill_climbing_1d import main as hill_climbing_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2733,6 +2736,105 @@ class TestScriptExecution(unittest.TestCase):
                 cli_main([cmd, "--sample"])
             out = stdout_trap.getvalue()
             self.assertEqual(out.strip(), expected_sample)
+
+    def test_hill_climbing_1d_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 38: Simple Hill Climbing (1D Optimization)."""
+        expected_sample = "Local Maximum at x = 2.0, f(x) = 4.0"
+
+        # 1. Exact sample mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        # 2. Default execution with trace
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("SIMPLE HILL CLIMBING (1D OPTIMIZATION)", out)
+        self.assertIn("Accepted Steps       : 20", out)
+        self.assertIn(expected_sample, out)
+
+        # 3. Step size comparison mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--compare-steps"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("STEP SIZE TRADE-OFF ANALYSIS", out)
+        self.assertIn("0.1000", out)
+
+        # 4. Random-restart mode on double_peak
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_hill_climbing_1d.py", "--function", "double_peak", "--random-restart", "--restarts", "10"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("RANDOM-RESTART HILL CLIMBING (10 TRIALS)", out)
+        self.assertIn("Global Best Found", out)
+
+        # 5. Visual ASCII mode
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--visual"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        out = stdout_trap.getvalue()
+        self.assertIn("ASCII Climb Trajectory", out)
+
+        # 6. Matplotlib save-plot mode
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "climb.png"
+            stdout_trap = io.StringIO()
+            with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--save-plot", str(plot_path)]):
+                with patch("sys.stdout", stdout_trap):
+                    hill_climbing_script_main()
+            self.assertTrue(plot_path.exists())
+            self.assertIn("Saved Matplotlib visualization", stdout_trap.getvalue())
+
+        # 7. Theory & Viva modes
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--theory"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS: SIMPLE HILL CLIMBING", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--viva"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE GUIDE: SIMPLE HILL CLIMBING", stdout_trap.getvalue())
+
+        # 8. Structured JSON output
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_hill_climbing_1d.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                hill_climbing_script_main()
+        data = json.loads(stdout_trap.getvalue())
+        self.assertEqual(data["best_x"], 2.0)
+        self.assertEqual(data["best_fx"], 4.0)
+        self.assertEqual(data["iterations"], 20)
+        self.assertEqual(data["formatted_output"], expected_sample)
+
+        # 9. Top-level CLI dispatcher & aliases
+        for cmd in (
+            "hill-climbing",
+            "hill-climb",
+            "simple-hill-climbing",
+            "hill-climbing-1d",
+            "q38",
+            "question38",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
 
 
 if __name__ == "__main__":
