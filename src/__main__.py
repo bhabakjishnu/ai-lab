@@ -314,6 +314,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 38: Simple Hill Climbing (1D Continuous Optimization)",
     )
 
+    # Steepest-descent Hill Climbing (2D Optimization) runner
+    subparsers.add_parser(
+        "hill-climbing-2d",
+        aliases=["hill-climb-2d", "q39", "question39"],
+        help="Run Question 39: Hill Climbing on the 2D Sphere Function",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -472,6 +479,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         "hill-climbing-1d",
         "q38",
         "question38",
+        "hill-climbing-2d",
+        "hill-climb-2d",
+        "q39",
+        "question39",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -693,6 +704,10 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_hill_climbing_1d import main as hill_climb_main
             sys.argv = [sys.argv[0]] + remaining
             hill_climb_main()
+        elif cmd in ("hill-climbing-2d", "hill-climb-2d", "q39", "question39"):
+            from scripts.run_hill_climbing_2d import main as hill_climbing_2d_main
+            sys.argv = [sys.argv[0]] + remaining
+            hill_climbing_2d_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

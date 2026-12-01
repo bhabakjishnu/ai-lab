@@ -76,6 +76,7 @@ ai-lab/
 │   ├── a_star_dynamic_replanning.ipynb  # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   ├── missionaries_cannibals_astar.ipynb # Question 37: Missionaries & Cannibals using A* Search & Viva guide
 │   ├── hill_climbing_1d.ipynb           # Question 38: Simple Hill Climbing (1D Optimization) & Matplotlib Visualization
+│   ├── hill_climbing_2d.ipynb           # Question 39: Steepest-Descent Hill Climbing on the 2D Sphere Function
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -115,6 +116,7 @@ ai-lab/
 │   ├── run_a_star_dynamic_replanning.py # CLI & runner for Question 36 (A* with Dynamic Map Updates & D* Lite)
 │   ├── run_missionaries_cannibals_astar.py # CLI & runner for Question 37 (Missionaries & Cannibals A* Search & Heuristics)
 │   ├── run_hill_climbing_1d.py          # CLI & runner for Question 38 (Simple Hill Climbing 1D Optimization)
+│   ├── run_hill_climbing_2d.py          # CLI & runner for Question 39 (2D Sphere Function Minimization)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -157,6 +159,7 @@ ai-lab/
 │   ├── a_star_dynamic_replanning.py     # Question 36: A* Search with Dynamic Map Updates, Iterative Replanning & D* Lite
 │   ├── missionaries_cannibals_astar.py  # Question 37: Missionaries & Cannibals using A* and Admissible Heuristics
 │   ├── hill_climbing_1d.py              # Question 38: Simple Hill Climbing (1D Continuous Optimization) & Matplotlib Plotter
+│   ├── hill_climbing_2d.py              # Question 39: Steepest-Descent Hill Climbing on a 2D Sphere
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -197,6 +200,7 @@ ai-lab/
 │   ├── test_a_star_dynamic_replanning.py # Unit tests for Question 36 Dynamic A* Replanning, D* Lite & Freespace Assumption
 │   ├── test_missionaries_cannibals_astar.py # Unit tests for Question 37 Missionaries & Cannibals A*, Admissibility & Consistency
 │   ├── test_hill_climbing_1d.py         # Unit tests for Question 38 Simple Hill Climbing, Step Sizes, Local Maxima & Plotting
+│   ├── test_hill_climbing_2d.py         # Unit tests for Question 39 2D Hill Climbing and the sphere function
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5173,6 +5177,50 @@ python scripts/run_hill_climbing_1d.py --theory
 
 # 8. Structured JSON output
 python scripts/run_hill_climbing_1d.py --json
+```
+
+---
+
+### Question 39: Hill Climbing on the 2D Sphere Function
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟡 Intermediate |
+| **Practical Type** | Optimization (minimization) |
+| **Problem Statement** | Minimize the 2D sphere function $f(x,y)=x^2+y^2$ using four coordinate neighbors at a fixed step size. |
+| **Task Requirements** | Define $f(x,y)$; generate Up, Down, Left, and Right neighbors; move to the neighbor with the lowest score; stop when no neighbor strictly improves the score. |
+| **Input Requirements** | Random initial $(x,y)$ by default, or explicit coordinates; positive step size |
+| **Expected Output** | Final coordinates and function value |
+| **Core AI Concept** | Steepest-descent hill climbing; gradient-descent analogy; local search |
+| **Python Concepts** | Tuples, multi-variable math, loops, and `random` |
+| **Complexity Expectation** | Space Complexity: $O(1)$ working memory |
+| **Sample Input** | Start $(10,-10)$, step $0.5$ |
+| **Sample Output** | Minimum found at $(0.0,0.0)$, $f(x,y)=0.0$ |
+| **Viva Topics** | Steepest ascent vs. simple hill climbing; plateaus and ridges |
+| **Optional Challenge** | Plot the 2D path on a contour map using `matplotlib` |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/hill_climbing_2d.py`](src/hill_climbing_2d.py)
+- **CLI Runner**: [`scripts/run_hill_climbing_2d.py`](scripts/run_hill_climbing_2d.py)
+- **Notebook**: [`notebooks/hill_climbing_2d.ipynb`](notebooks/hill_climbing_2d.ipynb)
+- **Unit Tests**: [`tests/test_hill_climbing_2d.py`](tests/test_hill_climbing_2d.py)
+- Each iteration evaluates all four orthogonal neighbors and accepts the best strict decrease. The runner uses a reproducible random start by default; `--start X Y` supplies explicit coordinates.
+
+```bash
+# Run the specified syllabus sample
+python scripts/run_hill_climbing_2d.py --sample
+
+# Choose an explicit starting point and step size
+python scripts/run_hill_climbing_2d.py --start 10 -10 --step 0.5
+
+# Use a seeded random start, or request structured JSON
+python scripts/run_hill_climbing_2d.py --seed 42
+python scripts/run_hill_climbing_2d.py --start 0 0 --json
+
+# Run through the project CLI aliases
+python -m src hill-climbing-2d --sample
+python -m src q39 --sample
 ```
 
 ---
