@@ -328,6 +328,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 40: Stochastic Hill Climbing on f(x) = x * sin(x)",
     )
 
+    # Random-Restart Hill Climbing runner
+    subparsers.add_parser(
+        "random-restart-hill-climbing",
+        aliases=["random-restart-hc", "random-restart", "rrhc", "q41", "question41"],
+        help="Run Question 41: Random-Restart Hill Climbing on erratic 1D function [0, 10]",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -495,6 +502,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "stochastic-hc",
         "q40",
         "question40",
+        "random-restart-hill-climbing",
+        "random-restart-hc",
+        "random-restart",
+        "rrhc",
+        "q41",
+        "question41",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -730,6 +743,17 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_stochastic_hill_climbing import main as stochastic_hc_main
             sys.argv = [sys.argv[0]] + remaining
             stochastic_hc_main()
+        elif cmd in (
+            "random-restart-hill-climbing",
+            "random-restart-hc",
+            "random-restart",
+            "rrhc",
+            "q41",
+            "question41",
+        ):
+            from scripts.run_random_restart_hill_climbing import main as random_restart_hc_main
+            sys.argv = [sys.argv[0]] + remaining
+            random_restart_hc_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

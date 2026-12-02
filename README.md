@@ -78,6 +78,7 @@ ai-lab/
 │   ├── hill_climbing_1d.ipynb           # Question 38: Simple Hill Climbing (1D Optimization) & Matplotlib Visualization
 │   ├── hill_climbing_2d.ipynb           # Question 39: Steepest-Descent Hill Climbing on the 2D Sphere Function
 │   ├── stochastic_hill_climbing.ipynb   # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
+│   ├── random_restart_hill_climbing.ipynb # Question 41: Random-Restart Hill Climbing on an Erratic 1D Function [0, 10]
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -119,6 +120,7 @@ ai-lab/
 │   ├── run_hill_climbing_1d.py          # CLI & runner for Question 38 (Simple Hill Climbing 1D Optimization)
 │   ├── run_hill_climbing_2d.py          # CLI & runner for Question 39 (2D Sphere Function Minimization)
 │   ├── run_stochastic_hill_climbing.py  # CLI & runner for Question 40 (Stochastic Hill Climbing on x*sin(x))
+│   ├── run_random_restart_hill_climbing.py # CLI & runner for Question 41 (Random-Restart Hill Climbing on [0, 10])
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -163,6 +165,7 @@ ai-lab/
 │   ├── hill_climbing_1d.py              # Question 38: Simple Hill Climbing (1D Continuous Optimization) & Matplotlib Plotter
 │   ├── hill_climbing_2d.py              # Question 39: Steepest-Descent Hill Climbing on a 2D Sphere
 │   ├── stochastic_hill_climbing.py      # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
+│   ├── random_restart_hill_climbing.py  # Question 41: Random-Restart Hill Climbing on Erratic 1D Function [0, 10]
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -205,6 +208,7 @@ ai-lab/
 │   ├── test_hill_climbing_1d.py         # Unit tests for Question 38 Simple Hill Climbing, Step Sizes, Local Maxima & Plotting
 │   ├── test_hill_climbing_2d.py         # Unit tests for Question 39 2D Hill Climbing and the sphere function
 │   ├── test_stochastic_hill_climbing.py # Unit tests for Question 40 Stochastic Hill Climbing & Steepest Ascent Comparison
+│   ├── test_random_restart_hill_climbing.py # Unit tests for Question 41 Random-Restart Hill Climbing & Convergence Analysis
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5273,6 +5277,58 @@ python scripts/run_stochastic_hill_climbing.py --json
 # Run through the project CLI aliases
 python -m src stochastic-hill-climbing --sample
 python -m src q40 --sample
+```
+
+---
+
+### Question 41: Random-Restart Hill Climbing
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟠 Advanced |
+| **Practical Type** | Optimization |
+| **Problem Statement** | Optimize a highly erratic multimodal 1D function over the bounded domain $[0, 10]$ by wrapping basic Hill Climbing in $N$ independent restarts from random starting points and tracking the global maximum. |
+| **Task Requirements** | Implement basic hill climbing as a callable function; wrap it in a loop that restarts $N$ times; track the global maximum across all restarts; return the global best state. |
+| **Input Requirements** | Number of restarts $N$ (`--restarts`) |
+| **Expected Output** | Overall maximum $x$ and $f(x)$ |
+| **Constraints / Conditions** | Bounded domain $[0, 10]$ |
+| **Core AI Concept** | Escaping Local Maxima, Completeness in Local Search |
+| **Python Concepts** | Modularity, global state tracking, `random`, `math` |
+| **Complexity Expectation** | Time Complexity: $O(N \cdot \text{Climb\_Steps})$ |
+| **Sample Input** | `Restarts = 50` |
+| **Sample Output** | `Global max found at x = 5.15, f(x) = 1.9` |
+| **Viva Topics** | Is Random Restart complete?; Cost of random restarts; Local vs. Global optima |
+| **Optional Challenge** | Plot the function and mark all starting points and final points in `matplotlib` (`--save-plot`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/random_restart_hill_climbing.py`](src/random_restart_hill_climbing.py)
+- **CLI Runner**: [`scripts/run_random_restart_hill_climbing.py`](scripts/run_random_restart_hill_climbing.py)
+- **Notebook**: [`notebooks/random_restart_hill_climbing.ipynb`](notebooks/random_restart_hill_climbing.ipynb)
+- **Unit Tests**: [`tests/test_random_restart_hill_climbing.py`](tests/test_random_restart_hill_climbing.py)
+- Separates `basic_hill_climbing` (single bounded local climb) from `random_restart_hill_climbing` (outer $N$-restart loop tracking `global_best_progression` and `distinct_peaks`).
+
+```bash
+# Run the syllabus sample (Restarts = 50)
+python scripts/run_random_restart_hill_climbing.py --sample
+
+# Run full summary and ASCII landscape view
+python scripts/run_random_restart_hill_climbing.py --restarts 50 --visual
+
+# Analyze global-hit rate vs. restart budget N
+python scripts/run_random_restart_hill_climbing.py --convergence
+
+# Optional challenge: plot f(x) with all start and final points
+python scripts/run_random_restart_hill_climbing.py --save-plot data/processed/random_restart_hc.png
+
+# Structured JSON, theory, or viva guide
+python scripts/run_random_restart_hill_climbing.py --json
+python scripts/run_random_restart_hill_climbing.py --theory
+python scripts/run_random_restart_hill_climbing.py --viva
+
+# Run through the project CLI aliases
+python -m src random-restart-hill-climbing --sample
+python -m src q41 --sample
 ```
 
 ---

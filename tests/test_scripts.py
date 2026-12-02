@@ -57,6 +57,7 @@ from scripts.run_a_star_dynamic_replanning import main as dynamic_astar_script_m
 from scripts.run_missionaries_cannibals_astar import main as mc_astar_script_main
 from scripts.run_hill_climbing_1d import main as hill_climbing_script_main
 from scripts.run_stochastic_hill_climbing import main as stochastic_hc_script_main
+from scripts.run_random_restart_hill_climbing import main as random_restart_hc_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2868,6 +2869,43 @@ class TestScriptExecution(unittest.TestCase):
             "stochastic-hc",
             "q40",
             "question40",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_random_restart_hill_climbing_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 41: Random-Restart Hill Climbing."""
+        expected_sample = "Global max found at x = 5.15, f(x) = 1.9"
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_random_restart_hill_climbing.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                random_restart_hc_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_random_restart_hill_climbing.py", "--convergence"]):
+            with patch("sys.stdout", stdout_trap):
+                random_restart_hc_script_main()
+        self.assertIn("RANDOM-RESTART CONVERGENCE & COST ANALYSIS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_random_restart_hill_climbing.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                random_restart_hc_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["num_restarts"], 50)
+
+        for cmd in (
+            "random-restart-hill-climbing",
+            "random-restart-hc",
+            "random-restart",
+            "rrhc",
+            "q41",
+            "question41",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
