@@ -79,6 +79,7 @@ ai-lab/
 │   ├── hill_climbing_2d.ipynb           # Question 39: Steepest-Descent Hill Climbing on the 2D Sphere Function
 │   ├── stochastic_hill_climbing.ipynb   # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   ├── random_restart_hill_climbing.ipynb # Question 41: Random-Restart Hill Climbing on an Erratic 1D Function [0, 10]
+│   ├── n_queens_hill_climbing.ipynb     # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -121,6 +122,7 @@ ai-lab/
 │   ├── run_hill_climbing_2d.py          # CLI & runner for Question 39 (2D Sphere Function Minimization)
 │   ├── run_stochastic_hill_climbing.py  # CLI & runner for Question 40 (Stochastic Hill Climbing on x*sin(x))
 │   ├── run_random_restart_hill_climbing.py # CLI & runner for Question 41 (Random-Restart Hill Climbing on [0, 10])
+│   ├── run_n_queens_hill_climbing.py    # CLI & runner for Question 42 (N-Queens Steepest-Ascent Hill Climbing)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -166,6 +168,7 @@ ai-lab/
 │   ├── hill_climbing_2d.py              # Question 39: Steepest-Descent Hill Climbing on a 2D Sphere
 │   ├── stochastic_hill_climbing.py      # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   ├── random_restart_hill_climbing.py  # Question 41: Random-Restart Hill Climbing on Erratic 1D Function [0, 10]
+│   ├── n_queens_hill_climbing.py        # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -209,6 +212,7 @@ ai-lab/
 │   ├── test_hill_climbing_2d.py         # Unit tests for Question 39 2D Hill Climbing and the sphere function
 │   ├── test_stochastic_hill_climbing.py # Unit tests for Question 40 Stochastic Hill Climbing & Steepest Ascent Comparison
 │   ├── test_random_restart_hill_climbing.py # Unit tests for Question 41 Random-Restart Hill Climbing & Convergence Analysis
+│   ├── test_n_queens_hill_climbing.py   # Unit tests for Question 42 N-Queens Hill Climbing & Random-Restart
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5329,6 +5333,58 @@ python scripts/run_random_restart_hill_climbing.py --viva
 # Run through the project CLI aliases
 python -m src random-restart-hill-climbing --sample
 python -m src q41 --sample
+```
+
+---
+
+### Question 42: N-Queens using Hill Climbing
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟠 Advanced |
+| **Practical Type** | Problem Solving |
+| **Problem Statement** | Solve the 8-Queens problem using Steepest-Ascent Hill Climbing with a 1D array of 8 integers (`board[row] = col`), minimizing the number of attacking queen pairs. |
+| **Task Requirements** | Implement heuristic counting attacking pairs; generate single-queen column-move neighbors; move to the neighbor with fewest attacks; stop at `attacks = 0` or a local minimum. |
+| **Input Requirements** | Random initial board configuration (`generate_random_board`), or explicit `--board` |
+| **Expected Output** | Final board configuration, attack count, and explicit local-minimum detection |
+| **Core AI Concept** | Discrete Local Search, Heuristic formulation |
+| **Python Concepts** | 1D array manipulation for 2D logic, nested loops, `random` |
+| **Complexity Expectation** | $O(N^2)$ neighbor generation per step ($N(N-1) = 56$ neighbors for $N=8$) |
+| **Sample Input** | `Initial array: [0,1,2,3,4,5,6,7]` |
+| **Sample Output** | `Stuck in local minimum with 1 attack. Board: [4,0,0,5,7,2,6,3]` (illustrative syllabus format: `Stuck in local minimum with 1 attack. Board: [2,5,3,1,7,4,6,0]`) |
+| **Viva Topics** | Why N-Queens gets stuck easily; Representation of state space |
+| **Optional Challenge** | Add Random-Restart Hill Climbing (`--random-restart`) to guarantee a 0-attack solution |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/n_queens_hill_climbing.py`](src/n_queens_hill_climbing.py)
+- **CLI Runner**: [`scripts/run_n_queens_hill_climbing.py`](scripts/run_n_queens_hill_climbing.py)
+- **Notebook**: [`notebooks/n_queens_hill_climbing.ipynb`](notebooks/n_queens_hill_climbing.ipynb)
+- **Unit Tests**: [`tests/test_n_queens_hill_climbing.py`](tests/test_n_queens_hill_climbing.py)
+- Encodes 1 queen per row (`board[row] = col`), eliminating row conflicts and reducing the state space from $\binom{64}{8} \approx 4.43 \times 10^9$ to $8^8 = 16,777,216$ states.
+
+```bash
+# Run the syllabus sample ([0,1,2,3,4,5,6,7])
+python scripts/run_n_queens_hill_climbing.py --sample
+
+# Run with full step trace and ASCII chessboard from a random initial board
+python scripts/run_n_queens_hill_climbing.py --seed 42
+
+# Optional challenge: Random-Restart Hill Climbing until 0 attacking pairs
+python scripts/run_n_queens_hill_climbing.py --random-restart --seed 42
+
+# Measure empirical local-minimum trap frequency across 100 random starts
+python scripts/run_n_queens_hill_climbing.py --analyze --trials 100
+
+# Save Matplotlib board + attack-curve plot, or print viva/theory/JSON
+python scripts/run_n_queens_hill_climbing.py --board "[0,1,2,3,4,5,6,7]" --save-plot data/processed/n_queens_hc.png
+python scripts/run_n_queens_hill_climbing.py --viva
+python scripts/run_n_queens_hill_climbing.py --theory
+python scripts/run_n_queens_hill_climbing.py --json
+
+# Run through the project CLI aliases
+python -m src n-queens --sample
+python -m src q42 --sample
 ```
 
 ---
