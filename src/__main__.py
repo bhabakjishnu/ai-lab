@@ -335,6 +335,20 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 41: Random-Restart Hill Climbing on erratic 1D function [0, 10]",
     )
 
+    # N-Queens Hill Climbing runner
+    subparsers.add_parser(
+        "n-queens",
+        aliases=[
+            "n-queens-hill-climbing",
+            "nqueens",
+            "8-queens",
+            "eight-queens",
+            "q42",
+            "question42",
+        ],
+        help="Run Question 42: N-Queens using Steepest-Ascent Hill Climbing",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -508,6 +522,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         "rrhc",
         "q41",
         "question41",
+        "n-queens",
+        "n-queens-hill-climbing",
+        "nqueens",
+        "8-queens",
+        "eight-queens",
+        "q42",
+        "question42",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -754,6 +775,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_random_restart_hill_climbing import main as random_restart_hc_main
             sys.argv = [sys.argv[0]] + remaining
             random_restart_hc_main()
+        elif cmd in (
+            "n-queens",
+            "n-queens-hill-climbing",
+            "nqueens",
+            "8-queens",
+            "eight-queens",
+            "q42",
+            "question42",
+        ):
+            from scripts.run_n_queens_hill_climbing import main as n_queens_main
+            sys.argv = [sys.argv[0]] + remaining
+            n_queens_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

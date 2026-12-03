@@ -58,6 +58,7 @@ from scripts.run_missionaries_cannibals_astar import main as mc_astar_script_mai
 from scripts.run_hill_climbing_1d import main as hill_climbing_script_main
 from scripts.run_stochastic_hill_climbing import main as stochastic_hc_script_main
 from scripts.run_random_restart_hill_climbing import main as random_restart_hc_script_main
+from scripts.run_n_queens_hill_climbing import main as n_queens_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2906,6 +2907,65 @@ class TestScriptExecution(unittest.TestCase):
             "rrhc",
             "q41",
             "question41",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_n_queens_hill_climbing_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 42: N-Queens using Hill Climbing."""
+        expected_sample = "Stuck in local minimum with 1 attack. Board: [4,0,0,5,7,2,6,3]"
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_n_queens_hill_climbing.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                n_queens_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_n_queens_hill_climbing.py", "--random-restart", "--seed", "42"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                n_queens_script_main()
+        rr_output = stdout_trap.getvalue()
+        self.assertIn("RANDOM-RESTART HILL CLIMBING: 8-QUEENS", rr_output)
+        self.assertIn("with 0 attacks", rr_output)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_n_queens_hill_climbing.py", "--analyze", "--trials", "20", "--seed", "42"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                n_queens_script_main()
+        self.assertIn("EMPIRICAL LOCAL MINIMA ANALYSIS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_n_queens_hill_climbing.py", "--board", "[0,1,2,3,4,5,6,7]", "--json"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                n_queens_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["final_attacks"], 1)
+        self.assertTrue(payload["is_local_minimum"])
+
+        for cmd in (
+            "n-queens",
+            "n-queens-hill-climbing",
+            "nqueens",
+            "8-queens",
+            "eight-queens",
+            "q42",
+            "question42",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
