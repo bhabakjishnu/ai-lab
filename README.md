@@ -80,6 +80,7 @@ ai-lab/
 │   ├── stochastic_hill_climbing.ipynb   # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   ├── random_restart_hill_climbing.ipynb # Question 41: Random-Restart Hill Climbing on an Erratic 1D Function [0, 10]
 │   ├── n_queens_hill_climbing.ipynb     # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
+│   ├── simulated_annealing_1d.ipynb   # Question 43: Simulated Annealing (1D Optimization) & Cooling Plots
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -123,6 +124,7 @@ ai-lab/
 │   ├── run_stochastic_hill_climbing.py  # CLI & runner for Question 40 (Stochastic Hill Climbing on x*sin(x))
 │   ├── run_random_restart_hill_climbing.py # CLI & runner for Question 41 (Random-Restart Hill Climbing on [0, 10])
 │   ├── run_n_queens_hill_climbing.py    # CLI & runner for Question 42 (N-Queens Steepest-Ascent Hill Climbing)
+│   ├── run_simulated_annealing_1d.py    # CLI & runner for Question 43 (Simulated Annealing 1D Optimization)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -169,6 +171,7 @@ ai-lab/
 │   ├── stochastic_hill_climbing.py      # Question 40: Stochastic (First-Choice) Hill Climbing on f(x) = x * sin(x)
 │   ├── random_restart_hill_climbing.py  # Question 41: Random-Restart Hill Climbing on Erratic 1D Function [0, 10]
 │   ├── n_queens_hill_climbing.py        # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
+│   ├── simulated_annealing_1d.py        # Question 43: Simulated Annealing (1D Optimization) & Cooling Schedules
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -213,6 +216,7 @@ ai-lab/
 │   ├── test_stochastic_hill_climbing.py # Unit tests for Question 40 Stochastic Hill Climbing & Steepest Ascent Comparison
 │   ├── test_random_restart_hill_climbing.py # Unit tests for Question 41 Random-Restart Hill Climbing & Convergence Analysis
 │   ├── test_n_queens_hill_climbing.py   # Unit tests for Question 42 N-Queens Hill Climbing & Random-Restart
+│   ├── test_simulated_annealing_1d.py   # Unit tests for Question 43 Simulated Annealing (1D Optimization)
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5385,6 +5389,57 @@ python scripts/run_n_queens_hill_climbing.py --json
 # Run through the project CLI aliases
 python -m src n-queens --sample
 python -m src q42 --sample
+```
+
+---
+
+### Question 43: Simulated Annealing (1D Optimization)
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟠 Advanced |
+| **Practical Type** | Optimization |
+| **Problem Statement** | Maximize a complex multimodal 1D function using Simulated Annealing, accepting worse moves with probability $P = e^{\Delta E / T}$ while temperature $T$ cools toward $0$. |
+| **Task Requirements** | Define the objective function; implement a cooling schedule; calculate Metropolis acceptance probability for worse moves; output the final optimized value. |
+| **Input Requirements** | Initial temperature `T`, cooling rate `alpha`, `max_iterations` |
+| **Expected Output** | Final optimized `x` and `f(x)` |
+| **Core AI Concept** | Simulated Annealing, Escaping local optima |
+| **Python Concepts** | Exponential math (`math.exp`), probability-based branching (`random`) |
+| **Complexity Expectation** | $O(\text{Iterations})$ |
+| **Sample Input** | `T=1000, alpha=0.99` |
+| **Sample Output** | `Optimal value x=5.15 found.` |
+| **Viva Topics** | Meaning of Temperature in AI; Cooling schedules; Connection to metallurgy |
+| **Optional Challenge** | Plot Temperature vs Objective Value over iterations (`--save-plot`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/simulated_annealing_1d.py`](src/simulated_annealing_1d.py)
+- **CLI Runner**: [`scripts/run_simulated_annealing_1d.py`](scripts/run_simulated_annealing_1d.py)
+- **Notebook**: [`notebooks/simulated_annealing_1d.ipynb`](notebooks/simulated_annealing_1d.ipynb)
+- **Unit Tests**: [`tests/test_simulated_annealing_1d.py`](tests/test_simulated_annealing_1d.py)
+- Uses the erratic 11-peak 1D landscape on $[0, 10]$ with global maximum at $x = 5.15, f(x) = 1.9$, supporting Geometric ($T \leftarrow T \cdot \alpha$), Linear, and Logarithmic cooling schedules.
+
+```bash
+# Run the syllabus sample (T=1000, alpha=0.99)
+python scripts/run_simulated_annealing_1d.py --sample
+
+# Run full summary and ASCII landscape visualization
+python scripts/run_simulated_annealing_1d.py --temp 1000 --alpha 0.99 --visual
+
+# Compare Geometric, Linear, and Logarithmic cooling schedules
+python scripts/run_simulated_annealing_1d.py --compare-schedules
+
+# Optional challenge: plot Temperature vs Objective Value over iterations
+python scripts/run_simulated_annealing_1d.py --save-plot data/processed/simulated_annealing_1d.png
+
+# Structured JSON, theory, or viva guide
+python scripts/run_simulated_annealing_1d.py --json
+python scripts/run_simulated_annealing_1d.py --theory
+python scripts/run_simulated_annealing_1d.py --viva
+
+# Run through the project CLI aliases
+python -m src simulated-annealing --sample
+python -m src q43 --sample
 ```
 
 ---

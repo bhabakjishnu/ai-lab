@@ -59,6 +59,7 @@ from scripts.run_hill_climbing_1d import main as hill_climbing_script_main
 from scripts.run_stochastic_hill_climbing import main as stochastic_hc_script_main
 from scripts.run_random_restart_hill_climbing import main as random_restart_hc_script_main
 from scripts.run_n_queens_hill_climbing import main as n_queens_script_main
+from scripts.run_simulated_annealing_1d import main as sa_script_main
 from src.__main__ import main as cli_main
 
 
@@ -2966,6 +2967,48 @@ class TestScriptExecution(unittest.TestCase):
             "eight-queens",
             "q42",
             "question42",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_simulated_annealing_1d_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 43: Simulated Annealing (1D Optimization)."""
+        expected_sample = "Optimal value x=5.15 found."
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_simulated_annealing_1d.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                sa_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_simulated_annealing_1d.py", "--compare-schedules", "--max-iterations", "400"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                sa_script_main()
+        self.assertIn("COOLING SCHEDULE COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_simulated_annealing_1d.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                sa_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["initial_temp"], 1000.0)
+        self.assertEqual(payload["alpha"], 0.99)
+
+        for cmd in (
+            "simulated-annealing",
+            "simulated-annealing-1d",
+            "sa",
+            "sa-1d",
+            "q43",
+            "question43",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
