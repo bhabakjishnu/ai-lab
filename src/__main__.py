@@ -362,6 +362,19 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 43: Simulated Annealing (1D Optimization)",
     )
 
+    # TSP using Simulated Annealing runner
+    subparsers.add_parser(
+        "tsp",
+        aliases=[
+            "tsp-sa",
+            "tsp-simulated-annealing",
+            "traveling-salesperson",
+            "q44",
+            "question44",
+        ],
+        help="Run Question 44: Traveling Salesperson Problem (TSP) using Simulated Annealing",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -548,6 +561,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "sa-1d",
         "q43",
         "question43",
+        "tsp",
+        "tsp-sa",
+        "tsp-simulated-annealing",
+        "traveling-salesperson",
+        "q44",
+        "question44",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -817,6 +836,17 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_simulated_annealing_1d import main as sa_main
             sys.argv = [sys.argv[0]] + remaining
             sa_main()
+        elif cmd in (
+            "tsp",
+            "tsp-sa",
+            "tsp-simulated-annealing",
+            "traveling-salesperson",
+            "q44",
+            "question44",
+        ):
+            from scripts.run_tsp_simulated_annealing import main as tsp_sa_main
+            sys.argv = [sys.argv[0]] + remaining
+            tsp_sa_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

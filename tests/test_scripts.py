@@ -60,6 +60,7 @@ from scripts.run_stochastic_hill_climbing import main as stochastic_hc_script_ma
 from scripts.run_random_restart_hill_climbing import main as random_restart_hc_script_main
 from scripts.run_n_queens_hill_climbing import main as n_queens_script_main
 from scripts.run_simulated_annealing_1d import main as sa_script_main
+from scripts.run_tsp_simulated_annealing import main as tsp_sa_script_main
 from src.__main__ import main as cli_main
 
 
@@ -3009,6 +3010,48 @@ class TestScriptExecution(unittest.TestCase):
             "sa-1d",
             "q43",
             "question43",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_tsp_simulated_annealing_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 44: TSP using Simulated Annealing."""
+        expected_sample = "Initial Dist: 564.92. Optimized Dist: 264.14."
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_tsp_simulated_annealing.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                tsp_sa_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_tsp_simulated_annealing.py", "--compare-moves", "--max-iterations", "300"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                tsp_sa_script_main()
+        self.assertIn("NEIGHBOR STRATEGY COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_tsp_simulated_annealing.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                tsp_sa_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["num_cities"], 10)
+        self.assertLess(payload["best_distance"], payload["initial_distance"])
+
+        for cmd in (
+            "tsp",
+            "tsp-sa",
+            "tsp-simulated-annealing",
+            "traveling-salesperson",
+            "q44",
+            "question44",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):

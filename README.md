@@ -81,6 +81,7 @@ ai-lab/
 │   ├── random_restart_hill_climbing.ipynb # Question 41: Random-Restart Hill Climbing on an Erratic 1D Function [0, 10]
 │   ├── n_queens_hill_climbing.ipynb     # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   ├── simulated_annealing_1d.ipynb   # Question 43: Simulated Annealing (1D Optimization) & Cooling Plots
+│   ├── tsp_simulated_annealing.ipynb  # Question 44: 10-City TSP using Simulated Annealing & 2D Route Plots
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -125,6 +126,7 @@ ai-lab/
 │   ├── run_random_restart_hill_climbing.py # CLI & runner for Question 41 (Random-Restart Hill Climbing on [0, 10])
 │   ├── run_n_queens_hill_climbing.py    # CLI & runner for Question 42 (N-Queens Steepest-Ascent Hill Climbing)
 │   ├── run_simulated_annealing_1d.py    # CLI & runner for Question 43 (Simulated Annealing 1D Optimization)
+│   ├── run_tsp_simulated_annealing.py   # CLI & runner for Question 44 (10-City TSP using Simulated Annealing)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -172,6 +174,7 @@ ai-lab/
 │   ├── random_restart_hill_climbing.py  # Question 41: Random-Restart Hill Climbing on Erratic 1D Function [0, 10]
 │   ├── n_queens_hill_climbing.py        # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   ├── simulated_annealing_1d.py        # Question 43: Simulated Annealing (1D Optimization) & Cooling Schedules
+│   ├── tsp_simulated_annealing.py       # Question 44: 10-City TSP using Simulated Annealing & Permutation Moves
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -217,6 +220,7 @@ ai-lab/
 │   ├── test_random_restart_hill_climbing.py # Unit tests for Question 41 Random-Restart Hill Climbing & Convergence Analysis
 │   ├── test_n_queens_hill_climbing.py   # Unit tests for Question 42 N-Queens Hill Climbing & Random-Restart
 │   ├── test_simulated_annealing_1d.py   # Unit tests for Question 43 Simulated Annealing (1D Optimization)
+│   ├── test_tsp_simulated_annealing.py  # Unit tests for Question 44 TSP using Simulated Annealing
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5440,6 +5444,58 @@ python scripts/run_simulated_annealing_1d.py --viva
 # Run through the project CLI aliases
 python -m src simulated-annealing --sample
 python -m src q43 --sample
+```
+
+---
+
+### Question 44: Traveling Salesperson Problem (TSP) using Simulated Annealing
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🔴 Expert |
+| **Practical Type** | Advanced Problem Solving |
+| **Problem Statement** | Solve a 10-city Traveling Salesperson Problem using Simulated Annealing. A state is a permutation of the 10 cities, minimizing total closed-loop path distance with swap-based neighbors. |
+| **Task Requirements** | Generate a random coordinate map for 10 cities; calculate total closed-loop route distance; apply SA with a swap-based neighborhood function; print initial vs optimized distance. |
+| **Input Requirements** | Random seed for city generation (`--seed`) |
+| **Expected Output** | Initial distance and optimized distance |
+| **Constraints / Conditions** | Path must return to start |
+| **Core AI Concept** | Combinatorial optimization, SA application |
+| **Python Concepts** | List slicing/swapping, distance matrices |
+| **Complexity Expectation** | $O(\text{Iterations})$ |
+| **Sample Input** | `10 cities` |
+| **Sample Output** | `Initial Dist: 564.92. Optimized Dist: 264.14.` (format: `Initial Dist: <init>. Optimized Dist: <opt>.`) |
+| **Advanced Viva Topics** | Combinatorial explosion of TSP ($(N-1)!/2$ tours); Neighbor generation in permutation problems (swap, 2-opt, insert) |
+| **Optional Challenge** | Plot the final route on a 2D graph (`--save-plot`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/tsp_simulated_annealing.py`](src/tsp_simulated_annealing.py)
+- **CLI Runner**: [`scripts/run_tsp_simulated_annealing.py`](scripts/run_tsp_simulated_annealing.py)
+- **Notebook**: [`notebooks/tsp_simulated_annealing.ipynb`](notebooks/tsp_simulated_annealing.ipynb)
+- **Unit Tests**: [`tests/test_tsp_simulated_annealing.py`](tests/test_tsp_simulated_annealing.py)
+- Precomputes an $N \times N$ symmetric Euclidean distance matrix, enforces closed-loop return via modulo wrap-around (`tour[(i + 1) % N]`), defaults to random 2-city swap neighbors, and includes an exact brute-force verifier for $N \le 10$ plus 2-opt/insert operator comparisons.
+
+```bash
+# Run the 10-city syllabus sample (seed=42)
+python scripts/run_tsp_simulated_annealing.py --sample
+
+# Run full summary, exact brute-force check, and ASCII 2D city map
+python scripts/run_tsp_simulated_annealing.py --exact-check --visual
+
+# Compare Swap, 2-Opt, and Insert permutation neighborhood operators
+python scripts/run_tsp_simulated_annealing.py --compare-moves
+
+# Optional challenge: plot the 2D initial vs optimized route & convergence
+python scripts/run_tsp_simulated_annealing.py --save-plot data/processed/tsp_simulated_annealing.png
+
+# Structured JSON, theory, or viva guide
+python scripts/run_tsp_simulated_annealing.py --json
+python scripts/run_tsp_simulated_annealing.py --theory
+python scripts/run_tsp_simulated_annealing.py --viva
+
+# Run through the project CLI aliases
+python -m src tsp --sample
+python -m src q44 --sample
 ```
 
 ---
