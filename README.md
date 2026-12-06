@@ -82,6 +82,7 @@ ai-lab/
 │   ├── n_queens_hill_climbing.ipynb     # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   ├── simulated_annealing_1d.ipynb   # Question 43: Simulated Annealing (1D Optimization) & Cooling Plots
 │   ├── tsp_simulated_annealing.ipynb  # Question 44: 10-City TSP using Simulated Annealing & 2D Route Plots
+│   ├── genetic_algorithm_string.ipynb # Question 45: Genetic Algorithm - Target String Matching & Evolution Plots
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -127,6 +128,7 @@ ai-lab/
 │   ├── run_n_queens_hill_climbing.py    # CLI & runner for Question 42 (N-Queens Steepest-Ascent Hill Climbing)
 │   ├── run_simulated_annealing_1d.py    # CLI & runner for Question 43 (Simulated Annealing 1D Optimization)
 │   ├── run_tsp_simulated_annealing.py   # CLI & runner for Question 44 (10-City TSP using Simulated Annealing)
+│   ├── run_genetic_algorithm_string.py  # CLI & runner for Question 45 (Genetic Algorithm - Target String Matching)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -175,6 +177,7 @@ ai-lab/
 │   ├── n_queens_hill_climbing.py        # Question 42: N-Queens using Steepest-Ascent Hill Climbing & Random-Restart
 │   ├── simulated_annealing_1d.py        # Question 43: Simulated Annealing (1D Optimization) & Cooling Schedules
 │   ├── tsp_simulated_annealing.py       # Question 44: 10-City TSP using Simulated Annealing & Permutation Moves
+│   ├── genetic_algorithm_string.py      # Question 45: Genetic Algorithm - Target String Matching & Evolution Trace
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -221,6 +224,7 @@ ai-lab/
 │   ├── test_n_queens_hill_climbing.py   # Unit tests for Question 42 N-Queens Hill Climbing & Random-Restart
 │   ├── test_simulated_annealing_1d.py   # Unit tests for Question 43 Simulated Annealing (1D Optimization)
 │   ├── test_tsp_simulated_annealing.py  # Unit tests for Question 44 TSP using Simulated Annealing
+│   ├── test_genetic_algorithm_string.py # Unit tests for Question 45 Genetic Algorithm - Target String Matching
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5496,6 +5500,59 @@ python scripts/run_tsp_simulated_annealing.py --viva
 # Run through the project CLI aliases
 python -m src tsp --sample
 python -m src q44 --sample
+```
+
+---
+
+### Question 45: Genetic Algorithm - Target String Matching
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟡 Intermediate |
+| **Practical Type** | Implementation |
+| **Problem Statement** | Implement a Genetic Algorithm to evolve a population of random strings into a target string. Fitness is the number of matching characters in exact positions. |
+| **Task Requirements** | Generate initial random string population; evaluate positional-match fitness; select parents; apply single-point crossover and per-character mutation; loop until target is generated. |
+| **Input Requirements** | Target string (`--target`), population size (`--pop-size`), mutation rate (`--mutation-rate`) |
+| **Expected Output** | Generation number where target was found |
+| **Constraints / Conditions** | String length matches target length |
+| **Core AI Concept** | Genetic Algorithms, Fitness, Selection, Crossover, Mutation |
+| **Python Concepts** | String/list manipulation, `random` choices |
+| **Complexity Expectation** | $O(\text{Generations} \times \text{PopSize} \times \text{Length})$ |
+| **Sample Input** | `Target: "HELLO", Pop: 100, Mut: 0.01` (`seed=42`) |
+| **Sample Output** | `Target matched at Generation 5.` (format: `Target matched at Generation <gen>.`) |
+| **Viva Topics** | Role of Mutation vs Crossover; Population diversity; Fitness function design |
+| **Optional Challenge** | Print the best string of each generation to see evolution (`--evolution`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/genetic_algorithm_string.py`](src/genetic_algorithm_string.py)
+- **CLI Runner**: [`scripts/run_genetic_algorithm_string.py`](scripts/run_genetic_algorithm_string.py)
+- **Notebook**: [`notebooks/genetic_algorithm_string.ipynb`](notebooks/genetic_algorithm_string.ipynb)
+- **Unit Tests**: [`tests/test_genetic_algorithm_string.py`](tests/test_genetic_algorithm_string.py)
+- Uses positional character matching (`0 .. len(target)`), Tournament/Roulette/Rank parent selection, Single-Point (plus optional Two-Point/Uniform) crossover, per-gene character mutation, elitism, and per-generation evolution/diversity tracking.
+
+```bash
+# Run the syllabus sample (Target="HELLO", Pop=100, Mut=0.01, seed=42)
+python scripts/run_genetic_algorithm_string.py --sample
+
+# Optional challenge: print the best string of each generation
+python scripts/run_genetic_algorithm_string.py --target "HELLO" --pop-size 100 --mutation-rate 0.01 --evolution
+
+# Evolve a longer phrase and save Matplotlib fitness/diversity plots
+python scripts/run_genetic_algorithm_string.py --target "ARTIFICIAL INTELLIGENCE" --pop-size 150 --mutation-rate 0.02 --evolution --save-plot data/processed/genetic_algorithm_string.png
+
+# Compare parent selection strategies or mutation rates
+python scripts/run_genetic_algorithm_string.py --compare-strategies
+python scripts/run_genetic_algorithm_string.py --compare-mutations
+
+# Structured JSON, theory, or viva guide
+python scripts/run_genetic_algorithm_string.py --json
+python scripts/run_genetic_algorithm_string.py --theory
+python scripts/run_genetic_algorithm_string.py --viva
+
+# Run through the project CLI aliases
+python -m src ga --sample
+python -m src q45 --sample
 ```
 
 ---

@@ -61,6 +61,7 @@ from scripts.run_random_restart_hill_climbing import main as random_restart_hc_s
 from scripts.run_n_queens_hill_climbing import main as n_queens_script_main
 from scripts.run_simulated_annealing_1d import main as sa_script_main
 from scripts.run_tsp_simulated_annealing import main as tsp_sa_script_main
+from scripts.run_genetic_algorithm_string import main as ga_script_main
 from src.__main__ import main as cli_main
 
 
@@ -3052,6 +3053,72 @@ class TestScriptExecution(unittest.TestCase):
             "traveling-salesperson",
             "q44",
             "question44",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_genetic_algorithm_string_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 45: Genetic Algorithm - Target String Matching."""
+        expected_sample = "Target matched at Generation 5."
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_string.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_string.py", "--target", "HELLO", "--evolution"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_script_main()
+        evolution_out = stdout_trap.getvalue()
+        self.assertIn("GENERATION-BY-GENERATION EVOLUTION TRACE", evolution_out)
+        self.assertIn("HELLO", evolution_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_string.py", "--compare-strategies"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_script_main()
+        self.assertIn("SELECTION STRATEGY COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_string.py", "--compare-mutations"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_script_main()
+        self.assertIn("MUTATION RATE COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_string.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["target"], "HELLO")
+        self.assertTrue(payload["found"])
+        self.assertEqual(payload["matched_generation"], 5)
+
+        for cmd in (
+            "genetic-algorithm",
+            "ga",
+            "ga-string",
+            "genetic-algorithm-string",
+            "target-string-ga",
+            "q45",
+            "question45",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
