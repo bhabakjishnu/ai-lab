@@ -375,6 +375,20 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 44: Traveling Salesperson Problem (TSP) using Simulated Annealing",
     )
 
+    # Question 45: Genetic Algorithm - Target String Matching
+    subparsers.add_parser(
+        "genetic-algorithm",
+        aliases=[
+            "ga",
+            "ga-string",
+            "genetic-algorithm-string",
+            "target-string-ga",
+            "q45",
+            "question45",
+        ],
+        help="Run Question 45: Genetic Algorithm - Target String Matching",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -567,6 +581,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         "traveling-salesperson",
         "q44",
         "question44",
+        "genetic-algorithm",
+        "ga",
+        "ga-string",
+        "genetic-algorithm-string",
+        "target-string-ga",
+        "q45",
+        "question45",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -847,6 +868,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_tsp_simulated_annealing import main as tsp_sa_main
             sys.argv = [sys.argv[0]] + remaining
             tsp_sa_main()
+        elif cmd in (
+            "genetic-algorithm",
+            "ga",
+            "ga-string",
+            "genetic-algorithm-string",
+            "target-string-ga",
+            "q45",
+            "question45",
+        ):
+            from scripts.run_genetic_algorithm_string import main as ga_main
+            sys.argv = [sys.argv[0]] + remaining
+            ga_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining
