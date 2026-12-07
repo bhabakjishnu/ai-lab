@@ -389,6 +389,19 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 45: Genetic Algorithm - Target String Matching",
     )
 
+    # Question 46: Genetic Algorithm - 0/1 Knapsack Problem
+    subparsers.add_parser(
+        "knapsack-ga",
+        aliases=[
+            "ga-knapsack",
+            "genetic-algorithm-knapsack",
+            "knapsack",
+            "q46",
+            "question46",
+        ],
+        help="Run Question 46: Genetic Algorithm - 0/1 Knapsack Problem",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -588,6 +601,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "target-string-ga",
         "q45",
         "question45",
+        "knapsack-ga",
+        "ga-knapsack",
+        "genetic-algorithm-knapsack",
+        "knapsack",
+        "q46",
+        "question46",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -880,6 +899,17 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_genetic_algorithm_string import main as ga_main
             sys.argv = [sys.argv[0]] + remaining
             ga_main()
+        elif cmd in (
+            "knapsack-ga",
+            "ga-knapsack",
+            "genetic-algorithm-knapsack",
+            "knapsack",
+            "q46",
+            "question46",
+        ):
+            from scripts.run_genetic_algorithm_knapsack import main as ga_knapsack_main
+            sys.argv = [sys.argv[0]] + remaining
+            ga_knapsack_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

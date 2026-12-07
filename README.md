@@ -83,6 +83,7 @@ ai-lab/
 │   ├── simulated_annealing_1d.ipynb   # Question 43: Simulated Annealing (1D Optimization) & Cooling Plots
 │   ├── tsp_simulated_annealing.ipynb  # Question 44: 10-City TSP using Simulated Annealing & 2D Route Plots
 │   ├── genetic_algorithm_string.ipynb # Question 45: Genetic Algorithm - Target String Matching & Evolution Plots
+│   ├── genetic_algorithm_knapsack.ipynb # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalty Plots
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -129,6 +130,7 @@ ai-lab/
 │   ├── run_simulated_annealing_1d.py    # CLI & runner for Question 43 (Simulated Annealing 1D Optimization)
 │   ├── run_tsp_simulated_annealing.py   # CLI & runner for Question 44 (10-City TSP using Simulated Annealing)
 │   ├── run_genetic_algorithm_string.py  # CLI & runner for Question 45 (Genetic Algorithm - Target String Matching)
+│   ├── run_genetic_algorithm_knapsack.py # CLI & runner for Question 46 (Genetic Algorithm - 0/1 Knapsack Problem)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -178,6 +180,7 @@ ai-lab/
 │   ├── simulated_annealing_1d.py        # Question 43: Simulated Annealing (1D Optimization) & Cooling Schedules
 │   ├── tsp_simulated_annealing.py       # Question 44: 10-City TSP using Simulated Annealing & Permutation Moves
 │   ├── genetic_algorithm_string.py      # Question 45: Genetic Algorithm - Target String Matching & Evolution Trace
+│   ├── genetic_algorithm_knapsack.py    # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalties
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -225,6 +228,7 @@ ai-lab/
 │   ├── test_simulated_annealing_1d.py   # Unit tests for Question 43 Simulated Annealing (1D Optimization)
 │   ├── test_tsp_simulated_annealing.py  # Unit tests for Question 44 TSP using Simulated Annealing
 │   ├── test_genetic_algorithm_string.py # Unit tests for Question 45 Genetic Algorithm - Target String Matching
+│   ├── test_genetic_algorithm_knapsack.py # Unit tests for Question 46 Genetic Algorithm - 0/1 Knapsack Problem
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5553,6 +5557,62 @@ python scripts/run_genetic_algorithm_string.py --viva
 # Run through the project CLI aliases
 python -m src ga --sample
 python -m src q45 --sample
+```
+
+---
+
+### Question 46: Genetic Algorithm - 0/1 Knapsack Problem
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🟠 Advanced |
+| **Practical Type** | Optimization |
+| **Problem Statement** | Solve the 0/1 Knapsack Problem using a Genetic Algorithm. Given a list of items (weight, value) and a maximum weight capacity, evolve a population of binary strings to maximize total value without exceeding capacity. |
+| **Task Requirements** | Binary chromosome representation; fitness function (`total_value` if `weight <= capacity`, else `0`); crossover and mutation; output the best item selection. |
+| **Input Requirements** | Item list (`--items`), Capacity (`--capacity`) |
+| **Expected Output** | Binary string/array of best solution and its value/weight |
+| **Constraints / Conditions** | Invalid solutions must be penalized |
+| **Core AI Concept** | Constrained Optimization via GA |
+| **Python Concepts** | Binary arrays, penalty logic |
+| **Complexity Expectation** | $O(\text{Generations} \times \text{PopSize} \times \text{Items})$ |
+| **Sample Input** | `Items: [(w:2, v:3), (w:3, v:4), (w:4, v:5), (w:5, v:8)], Cap: 5` |
+| **Sample Output** | `Best: [0, 0, 0, 1] Value: 8, Weight: 5` |
+| **Viva Topics** | Penalty functions in GAs; Gene encoding strategies |
+| **Optional Challenge** | Implement Uniform Crossover instead of Single-Point (`--uniform-crossover`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/genetic_algorithm_knapsack.py`](src/genetic_algorithm_knapsack.py)
+- **CLI Runner**: [`scripts/run_genetic_algorithm_knapsack.py`](scripts/run_genetic_algorithm_knapsack.py)
+- **Notebook**: [`notebooks/genetic_algorithm_knapsack.ipynb`](notebooks/genetic_algorithm_knapsack.ipynb)
+- **Unit Tests**: [`tests/test_genetic_algorithm_knapsack.py`](tests/test_genetic_algorithm_knapsack.py)
+- Uses fixed-length binary chromosomes (`[0, 1, ...]`, convertible to/from bitstrings), capacity-constrained fitness evaluation (`total_value` if `weight <= capacity` else `0`, plus optional `linear` and `quadratic` soft penalties), Tournament/Roulette/Rank selection, Single-Point / Two-Point / **Uniform Crossover**, bit-flip mutation, elitism, and exact DP reference verification.
+
+```bash
+# Run the syllabus sample (Items=[(2,3),(3,4),(4,5),(5,8)], Cap=5)
+python scripts/run_genetic_algorithm_knapsack.py --sample
+
+# Optional challenge: use Uniform Crossover instead of Single-Point
+python scripts/run_genetic_algorithm_knapsack.py --uniform-crossover --evolution
+
+# Solve a custom item list and capacity
+python scripts/run_genetic_algorithm_knapsack.py --items "2:3,3:4,4:5,5:8" --capacity 5
+
+# Run the 10-item benchmark and save Matplotlib convergence & feasibility plots
+python scripts/run_genetic_algorithm_knapsack.py --benchmark --uniform-crossover --save-plot data/processed/genetic_algorithm_knapsack.png
+
+# Compare crossover operators or penalty strategies
+python scripts/run_genetic_algorithm_knapsack.py --compare-crossovers
+python scripts/run_genetic_algorithm_knapsack.py --compare-penalties
+
+# Structured JSON, theory, or viva guide
+python scripts/run_genetic_algorithm_knapsack.py --json
+python scripts/run_genetic_algorithm_knapsack.py --theory
+python scripts/run_genetic_algorithm_knapsack.py --viva
+
+# Run through the project CLI aliases
+python -m src knapsack --sample
+python -m src q46 --sample
 ```
 
 ---
