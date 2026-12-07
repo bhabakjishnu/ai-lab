@@ -62,6 +62,7 @@ from scripts.run_n_queens_hill_climbing import main as n_queens_script_main
 from scripts.run_simulated_annealing_1d import main as sa_script_main
 from scripts.run_tsp_simulated_annealing import main as tsp_sa_script_main
 from scripts.run_genetic_algorithm_string import main as ga_script_main
+from scripts.run_genetic_algorithm_knapsack import main as ga_knapsack_script_main
 from src.__main__ import main as cli_main
 
 
@@ -3119,6 +3120,73 @@ class TestScriptExecution(unittest.TestCase):
             "target-string-ga",
             "q45",
             "question45",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_genetic_algorithm_knapsack_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 46: Genetic Algorithm - 0/1 Knapsack Problem."""
+        expected_sample = "Best: [0, 0, 0, 1] Value: 8, Weight: 5"
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_knapsack.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_knapsack_script_main()
+        self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_knapsack.py", "--uniform-crossover", "--evolution"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_knapsack_script_main()
+        uniform_out = stdout_trap.getvalue()
+        self.assertIn("Crossover          : uniform", uniform_out)
+        self.assertIn("KNAPSACK GA EVOLUTION TRACE", uniform_out)
+        self.assertIn(expected_sample, uniform_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_knapsack.py", "--compare-crossovers", "--max-generations", "30"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_knapsack_script_main()
+        self.assertIn("CROSSOVER OPERATOR COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_knapsack.py", "--compare-penalties", "--max-generations", "30"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_knapsack_script_main()
+        self.assertIn("PENALTY FUNCTION COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_knapsack.py", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_knapsack_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["formatted_output"], expected_sample)
+        self.assertEqual(payload["best_chromosome"], [0, 0, 0, 1])
+        self.assertEqual(payload["best_value"], 8)
+        self.assertEqual(payload["best_weight"], 5)
+        self.assertTrue(payload["is_feasible"])
+
+        for cmd in (
+            "knapsack-ga",
+            "ga-knapsack",
+            "genetic-algorithm-knapsack",
+            "knapsack",
+            "q46",
+            "question46",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
