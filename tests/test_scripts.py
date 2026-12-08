@@ -63,6 +63,7 @@ from scripts.run_simulated_annealing_1d import main as sa_script_main
 from scripts.run_tsp_simulated_annealing import main as tsp_sa_script_main
 from scripts.run_genetic_algorithm_string import main as ga_script_main
 from scripts.run_genetic_algorithm_knapsack import main as ga_knapsack_script_main
+from scripts.run_genetic_algorithm_n_queens import main as ga_nqueens_script_main
 from src.__main__ import main as cli_main
 
 
@@ -3192,6 +3193,82 @@ class TestScriptExecution(unittest.TestCase):
             with patch("sys.stdout", stdout_trap):
                 cli_main([cmd, "--sample"])
             self.assertEqual(stdout_trap.getvalue().strip(), expected_sample)
+
+    def test_genetic_algorithm_n_queens_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 47: Genetic Algorithm - N-Queens."""
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_n_queens.py", "--sample"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertRegex(sample_out, r"^Solution found Gen \d+: \[(\d+,){7}\d+\]$")
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_n_queens.py", "--permutation", "--evolution"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        perm_out = stdout_trap.getvalue()
+        self.assertIn("Representation     : permutation", perm_out)
+        self.assertIn("N-QUEENS GA EVOLUTION TRACE", perm_out)
+        self.assertIn("28 / 28 non-attacking pairs", perm_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_n_queens.py", "--compare-representations", "--pop-size", "150", "--max-generations", "150"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        self.assertIn("REPRESENTATION COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_n_queens.py", "--compare-selections", "--pop-size", "150", "--max-generations", "150"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        self.assertIn("SELECTION STRATEGY COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_genetic_algorithm_n_queens.py", "--compare-crossovers", "--pop-size", "150", "--max-generations", "150"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        self.assertIn("CROSSOVER OPERATOR COMPARISON", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(sys, "argv", ["run_genetic_algorithm_n_queens.py", "--sample", "--json"]):
+            with patch("sys.stdout", stdout_trap):
+                ga_nqueens_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["solved"])
+        self.assertEqual(payload["best_fitness"], 28)
+        self.assertEqual(payload["attacking_pairs"], 0)
+        self.assertEqual(payload["formatted_output"], sample_out)
+
+        for cmd in (
+            "n-queens-ga",
+            "ga-n-queens",
+            "genetic-algorithm-n-queens",
+            "nqueens-ga",
+            "queens-ga",
+            "q47",
+            "question47",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
 
 
 if __name__ == "__main__":
