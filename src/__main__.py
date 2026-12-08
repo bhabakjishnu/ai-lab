@@ -402,6 +402,20 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 46: Genetic Algorithm - 0/1 Knapsack Problem",
     )
 
+    # Question 47: Genetic Algorithm - N-Queens
+    subparsers.add_parser(
+        "n-queens-ga",
+        aliases=[
+            "ga-n-queens",
+            "genetic-algorithm-n-queens",
+            "nqueens-ga",
+            "queens-ga",
+            "q47",
+            "question47",
+        ],
+        help="Run Question 47: Genetic Algorithm - N-Queens",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -607,6 +621,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         "knapsack",
         "q46",
         "question46",
+        "n-queens-ga",
+        "ga-n-queens",
+        "genetic-algorithm-n-queens",
+        "nqueens-ga",
+        "queens-ga",
+        "q47",
+        "question47",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -910,6 +931,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_genetic_algorithm_knapsack import main as ga_knapsack_main
             sys.argv = [sys.argv[0]] + remaining
             ga_knapsack_main()
+        elif cmd in (
+            "n-queens-ga",
+            "ga-n-queens",
+            "genetic-algorithm-n-queens",
+            "nqueens-ga",
+            "queens-ga",
+            "q47",
+            "question47",
+        ):
+            from scripts.run_genetic_algorithm_n_queens import main as ga_nqueens_main
+            sys.argv = [sys.argv[0]] + remaining
+            ga_nqueens_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

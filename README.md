@@ -84,6 +84,7 @@ ai-lab/
 │   ├── tsp_simulated_annealing.ipynb  # Question 44: 10-City TSP using Simulated Annealing & 2D Route Plots
 │   ├── genetic_algorithm_string.ipynb # Question 45: Genetic Algorithm - Target String Matching & Evolution Plots
 │   ├── genetic_algorithm_knapsack.ipynb # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalty Plots
+│   ├── genetic_algorithm_n_queens.ipynb # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -131,6 +132,7 @@ ai-lab/
 │   ├── run_tsp_simulated_annealing.py   # CLI & runner for Question 44 (10-City TSP using Simulated Annealing)
 │   ├── run_genetic_algorithm_string.py  # CLI & runner for Question 45 (Genetic Algorithm - Target String Matching)
 │   ├── run_genetic_algorithm_knapsack.py # CLI & runner for Question 46 (Genetic Algorithm - 0/1 Knapsack Problem)
+│   ├── run_genetic_algorithm_n_queens.py # CLI & runner for Question 47 (Genetic Algorithm - N-Queens)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -181,6 +183,7 @@ ai-lab/
 │   ├── tsp_simulated_annealing.py       # Question 44: 10-City TSP using Simulated Annealing & Permutation Moves
 │   ├── genetic_algorithm_string.py      # Question 45: Genetic Algorithm - Target String Matching & Evolution Trace
 │   ├── genetic_algorithm_knapsack.py    # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalties
+│   ├── genetic_algorithm_n_queens.py    # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -229,6 +232,7 @@ ai-lab/
 │   ├── test_tsp_simulated_annealing.py  # Unit tests for Question 44 TSP using Simulated Annealing
 │   ├── test_genetic_algorithm_string.py # Unit tests for Question 45 Genetic Algorithm - Target String Matching
 │   ├── test_genetic_algorithm_knapsack.py # Unit tests for Question 46 Genetic Algorithm - 0/1 Knapsack Problem
+│   ├── test_genetic_algorithm_n_queens.py # Unit tests for Question 47 Genetic Algorithm - N-Queens
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5613,6 +5617,60 @@ python scripts/run_genetic_algorithm_knapsack.py --viva
 # Run through the project CLI aliases
 python -m src knapsack --sample
 python -m src q46 --sample
+```
+
+---
+
+### Question 47: Genetic Algorithm - N-Queens
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🔴 Expert |
+| **Practical Type** | Algorithm Design |
+| **Problem Statement** | Implement a Genetic Algorithm to solve the 8-Queens problem. A chromosome is an 8-integer array. The fitness function is the number of non-attacking pairs of queens. Evolve the population until a solution with maximum fitness is found. |
+| **Task Requirements** | Chromosome `[c1, c2, ..., c8]`; fitness strictly based on non-attacking pairs; selection biased towards higher fitness; mutation randomly changes a queen's row; stop immediately at optimal solution. |
+| **Input Requirements** | Population size (`--pop-size`, default `500`), board size (`--board-size`, default `8`) |
+| **Expected Output** | Board array of the solution (`Solution found Gen <g>: [c0,...,c7]`) |
+| **Constraints / Conditions** | Must stop immediately at optimal fitness ($C(N, 2) = 28$ for $N=8$) |
+| **Core AI Concept** | Genetic algorithms for constraint satisfaction |
+| **Python Concepts** | Combinatorics in fitness, array splicing |
+| **Complexity Expectation** | $O(\text{Generations} \times \text{PopSize} \times N^2)$ |
+| **Sample Input** | `Pop: 500` |
+| **Sample Output** | `Solution found Gen 9: [2,6,1,7,5,3,0,4]` (valid 28/28 non-attacking 8-Queens board) |
+| **Viva Topics** | Why GAs are suited for N-Queens; Crossover effectiveness on this representation |
+| **Optional Challenge** | Use a permutation-based representation (`--permutation`) to shrink the search space from $8^8$ to $8!$ |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/genetic_algorithm_n_queens.py`](src/genetic_algorithm_n_queens.py)
+- **CLI Runner**: [`scripts/run_genetic_algorithm_n_queens.py`](scripts/run_genetic_algorithm_n_queens.py)
+- **Notebook**: [`notebooks/genetic_algorithm_n_queens.ipynb`](notebooks/genetic_algorithm_n_queens.ipynb)
+- **Unit Tests**: [`tests/test_genetic_algorithm_n_queens.py`](tests/test_genetic_algorithm_n_queens.py)
+- Represents each board as a column-indexed chromosome `[c_0, ..., c_{N-1}]` (`c[col] = row`), scores strictly via non-attacking queen pairs ($28$ max for $N=8$), supports Tournament / Roulette / Rank selection, array-splicing Single-Point / Two-Point / Uniform crossover, random row-change mutation, and Optional Challenge **Permutation Encoding** ($8! = 40,320$ vs $8^8 = 16,777,216$) using Order Crossover (OX1) / PMX and Swap Mutation.
+
+```bash
+# Run the syllabus sample (N=8, Pop=500)
+python scripts/run_genetic_algorithm_n_queens.py --sample
+
+# Optional challenge: permutation representation (8! search space) with trace
+python scripts/run_genetic_algorithm_n_queens.py --permutation --evolution
+
+# Solve custom N-Queens and save Matplotlib board & fitness convergence chart
+python scripts/run_genetic_algorithm_n_queens.py --board-size 8 --pop-size 500 --save-plot data/processed/genetic_algorithm_n_queens.png
+
+# Compare Standard vs Permutation encodings, selection strategies, or crossovers
+python scripts/run_genetic_algorithm_n_queens.py --compare-representations
+python scripts/run_genetic_algorithm_n_queens.py --compare-selections
+python scripts/run_genetic_algorithm_n_queens.py --compare-crossovers
+
+# Structured JSON, theory, or viva guide
+python scripts/run_genetic_algorithm_n_queens.py --json
+python scripts/run_genetic_algorithm_n_queens.py --theory
+python scripts/run_genetic_algorithm_n_queens.py --viva
+
+# Run through the project CLI aliases
+python -m src n-queens-ga --sample
+python -m src q47 --sample
 ```
 
 ---
