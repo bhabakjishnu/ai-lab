@@ -416,6 +416,19 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 47: Genetic Algorithm - N-Queens",
     )
 
+    # Question 48: Hill Climbing vs Simulated Annealing Performance
+    subparsers.add_parser(
+        "hc-vs-sa",
+        aliases=[
+            "hill-climbing-vs-simulated-annealing",
+            "rr-hc-vs-sa",
+            "sa-vs-hc",
+            "q48",
+            "question48",
+        ],
+        help="Run Question 48: Hill Climbing vs Simulated Annealing Performance",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -628,6 +641,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "queens-ga",
         "q47",
         "question47",
+        "hc-vs-sa",
+        "hill-climbing-vs-simulated-annealing",
+        "rr-hc-vs-sa",
+        "sa-vs-hc",
+        "q48",
+        "question48",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -943,6 +962,19 @@ def main(argv: Optional[List[str]] = None) -> None:
             from scripts.run_genetic_algorithm_n_queens import main as ga_nqueens_main
             sys.argv = [sys.argv[0]] + remaining
             ga_nqueens_main()
+        elif cmd in (
+            "hc-vs-sa",
+            "hill-climbing-vs-simulated-annealing",
+            "rr-hc-vs-sa",
+            "sa-vs-hc",
+            "q48",
+            "question48",
+        ):
+            from scripts.run_hill_climbing_vs_simulated_annealing import (
+                main as hc_vs_sa_main,
+            )
+            sys.argv = [sys.argv[0]] + remaining
+            hc_vs_sa_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

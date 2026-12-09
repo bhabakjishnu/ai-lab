@@ -64,6 +64,9 @@ from scripts.run_tsp_simulated_annealing import main as tsp_sa_script_main
 from scripts.run_genetic_algorithm_string import main as ga_script_main
 from scripts.run_genetic_algorithm_knapsack import main as ga_knapsack_script_main
 from scripts.run_genetic_algorithm_n_queens import main as ga_nqueens_script_main
+from scripts.run_hill_climbing_vs_simulated_annealing import (
+    main as hc_vs_sa_script_main,
+)
 from src.__main__ import main as cli_main
 
 
@@ -3264,6 +3267,113 @@ class TestScriptExecution(unittest.TestCase):
             "queens-ga",
             "q47",
             "question47",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
+    def test_hill_climbing_vs_simulated_annealing_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 48: Hill Climbing vs Simulated Annealing."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_hill_climbing_vs_simulated_annealing.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hc_vs_sa_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertRegex(
+            sample_out,
+            r"^RR-HC Avg Error: \d+\.\d+\. SA Avg Error: \d+\.\d+\. SA wins\.$",
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = Path(tmpdir) / "q48_trials.csv"
+            plot_path = Path(tmpdir) / "q48_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_hill_climbing_vs_simulated_annealing.py",
+                    "--trials",
+                    "10",
+                    "--eval-budget",
+                    "400",
+                    "--trace",
+                    "--csv",
+                    str(csv_path),
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    hc_vs_sa_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("HILL CLIMBING vs SIMULATED ANNEALING PERFORMANCE COMPARISON", full_out)
+            self.assertIn("TRIAL-BY-TRIAL COMPARISON TRACE", full_out)
+            self.assertTrue(csv_path.exists())
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "run_hill_climbing_vs_simulated_annealing.py",
+                "--trials",
+                "10",
+                "--eval-budget",
+                "400",
+                "--json",
+            ],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hc_vs_sa_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertEqual(payload["num_trials"], 10)
+        self.assertEqual(payload["eval_budget"], 400)
+        self.assertAlmostEqual(payload["eval_ratio"], 1.0, places=6)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_hill_climbing_vs_simulated_annealing.py", "--trials", "5", "--eval-budget", "300", "--tune"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hc_vs_sa_script_main()
+        self.assertIn("SIMULATED ANNEALING HYPERPARAMETER TUNING SWEEP", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_hill_climbing_vs_simulated_annealing.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hc_vs_sa_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_hill_climbing_vs_simulated_annealing.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                hc_vs_sa_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "hc-vs-sa",
+            "hill-climbing-vs-simulated-annealing",
+            "rr-hc-vs-sa",
+            "sa-vs-hc",
+            "q48",
+            "question48",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):

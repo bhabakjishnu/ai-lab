@@ -85,6 +85,7 @@ ai-lab/
 │   ├── genetic_algorithm_string.ipynb # Question 45: Genetic Algorithm - Target String Matching & Evolution Plots
 │   ├── genetic_algorithm_knapsack.ipynb # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalty Plots
 │   ├── genetic_algorithm_n_queens.ipynb # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
+│   ├── hill_climbing_vs_simulated_annealing.ipynb # Question 48: RR-HC vs SA Multimodal Benchmark & CSV Analysis
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -133,6 +134,7 @@ ai-lab/
 │   ├── run_genetic_algorithm_string.py  # CLI & runner for Question 45 (Genetic Algorithm - Target String Matching)
 │   ├── run_genetic_algorithm_knapsack.py # CLI & runner for Question 46 (Genetic Algorithm - 0/1 Knapsack Problem)
 │   ├── run_genetic_algorithm_n_queens.py # CLI & runner for Question 47 (Genetic Algorithm - N-Queens)
+│   ├── run_hill_climbing_vs_simulated_annealing.py # CLI & runner for Question 48 (RR-HC vs SA Performance Comparison)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -184,6 +186,7 @@ ai-lab/
 │   ├── genetic_algorithm_string.py      # Question 45: Genetic Algorithm - Target String Matching & Evolution Trace
 │   ├── genetic_algorithm_knapsack.py    # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalties
 │   ├── genetic_algorithm_n_queens.py    # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
+│   ├── hill_climbing_vs_simulated_annealing.py # Question 48: RR-HC vs SA Multimodal Comparison & CSV Export
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -233,6 +236,7 @@ ai-lab/
 │   ├── test_genetic_algorithm_string.py # Unit tests for Question 45 Genetic Algorithm - Target String Matching
 │   ├── test_genetic_algorithm_knapsack.py # Unit tests for Question 46 Genetic Algorithm - 0/1 Knapsack Problem
 │   ├── test_genetic_algorithm_n_queens.py # Unit tests for Question 47 Genetic Algorithm - N-Queens
+│   ├── test_hill_climbing_vs_simulated_annealing.py # Unit tests for Question 48 RR-HC vs SA Performance Comparison
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5671,6 +5675,56 @@ python scripts/run_genetic_algorithm_n_queens.py --viva
 # Run through the project CLI aliases
 python -m src n-queens-ga --sample
 python -m src q47 --sample
+```
+
+---
+
+### Question 48: Hill Climbing vs Simulated Annealing Performance
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Local Search Algorithms |
+| **Difficulty** | 🔴 Expert |
+| **Practical Type** | Comparison |
+| **Problem Statement** | Write a script to optimize a highly multimodal function using both Random-Restart Hill Climbing and Simulated Annealing. Compare their success rates at finding the global minimum across 100 trials. |
+| **Task Requirements** | Define multimodal function; run RR-HC 100 times; run SA 100 times; compute and print average error from true global minimum. |
+| **Input Requirements** | Number of trials (`--trials`, default `100`), evaluation budget (`--eval-budget`, default `1500`) |
+| **Expected Output** | Statistical comparison of accuracy (`RR-HC Avg Error: <x>. SA Avg Error: <y>. SA wins.`) |
+| **Constraints / Conditions** | Keep total function evaluations roughly equal for fairness |
+| **Core AI Concept** | Evaluation of Metaheuristics |
+| **Python Concepts** | Statistical aggregation (`statistics`), experimental setup, CSV export |
+| **Complexity Expectation** | $O(\text{Trials} \times \text{EvalBudget} \times d)$ |
+| **Sample Input** | `Trials: 100` |
+| **Sample Output** | `RR-HC Avg Error: 0.5. SA Avg Error: 0.02. SA wins.` (Ackley 2D @ 1500 evals: SA ~0.0049 vs RR-HC ~1.9586) |
+| **Viva Topics** | Hyperparameter tuning in SA; Trade-offs between SA and RR-HC |
+| **Optional Challenge** | Output per-trial telemetry to a CSV file (`--csv`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/hill_climbing_vs_simulated_annealing.py`](src/hill_climbing_vs_simulated_annealing.py)
+- **CLI Runner**: [`scripts/run_hill_climbing_vs_simulated_annealing.py`](scripts/run_hill_climbing_vs_simulated_annealing.py)
+- **Notebook**: [`notebooks/hill_climbing_vs_simulated_annealing.ipynb`](notebooks/hill_climbing_vs_simulated_annealing.ipynb)
+- **Unit Tests**: [`tests/test_hill_climbing_vs_simulated_annealing.py`](tests/test_hill_climbing_vs_simulated_annealing.py)
+- Evaluates RR-HC and SA across 100 paired trials on highly multimodal minimization landscapes (`ackley`, `rastrigin`, `griewank`, `multimodal_1d`) under an identical per-trial evaluation budget, aggregates mean/std/median/IQR/min/max error and global-minimum success rates using `statistics`, supports SA hyperparameter tuning sweeps (`--tune`), Matplotlib 4-panel diagnostics (`--save-plot`), and CSV export (`--csv`).
+
+```bash
+# Run the 100-trial sample comparison
+python scripts/run_hill_climbing_vs_simulated_annealing.py --sample
+
+# Full statistical report with per-trial trace and Optional Challenge CSV export
+python scripts/run_hill_climbing_vs_simulated_annealing.py --trials 100 --trace --csv data/processed/hill_climbing_vs_simulated_annealing_trials.csv
+
+# Save 4-panel Matplotlib comparison plot
+python scripts/run_hill_climbing_vs_simulated_annealing.py --trials 100 --save-plot data/processed/hill_climbing_vs_simulated_annealing.png
+
+# SA hyperparameter tuning sweep (T0 vs alpha), theory, or viva guide
+python scripts/run_hill_climbing_vs_simulated_annealing.py --tune
+python scripts/run_hill_climbing_vs_simulated_annealing.py --json
+python scripts/run_hill_climbing_vs_simulated_annealing.py --theory
+python scripts/run_hill_climbing_vs_simulated_annealing.py --viva
+
+# Run through the project CLI aliases
+python -m src hc-vs-sa --sample
+python -m src q48 --sample
 ```
 
 ---
