@@ -429,6 +429,19 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 48: Hill Climbing vs Simulated Annealing Performance",
     )
 
+    # Question 49: Random Walk Exploration Agent
+    subparsers.add_parser(
+        "random-walk",
+        aliases=[
+            "random-walk-exploration",
+            "random-walk-agent",
+            "grid-random-walk",
+            "q49",
+            "question49",
+        ],
+        help="Run Question 49: Random Walk Exploration Agent in an Unknown Grid",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -647,6 +660,12 @@ def main(argv: Optional[List[str]] = None) -> None:
         "sa-vs-hc",
         "q48",
         "question48",
+        "random-walk",
+        "random-walk-exploration",
+        "random-walk-agent",
+        "grid-random-walk",
+        "q49",
+        "question49",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -975,6 +994,19 @@ def main(argv: Optional[List[str]] = None) -> None:
             )
             sys.argv = [sys.argv[0]] + remaining
             hc_vs_sa_main()
+        elif cmd in (
+            "random-walk",
+            "random-walk-exploration",
+            "random-walk-agent",
+            "grid-random-walk",
+            "q49",
+            "question49",
+        ):
+            from scripts.run_random_walk_exploration_agent import (
+                main as random_walk_main,
+            )
+            sys.argv = [sys.argv[0]] + remaining
+            random_walk_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining
