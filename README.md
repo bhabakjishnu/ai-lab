@@ -86,6 +86,7 @@ ai-lab/
 │   ├── genetic_algorithm_knapsack.ipynb # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalty Plots
 │   ├── genetic_algorithm_n_queens.ipynb # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   ├── hill_climbing_vs_simulated_annealing.ipynb # Question 48: RR-HC vs SA Multimodal Benchmark & CSV Analysis
+│   ├── random_walk_exploration_agent.ipynb # Question 49: Random Walk Exploration Agent & Cover-Time Analysis
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -135,6 +136,7 @@ ai-lab/
 │   ├── run_genetic_algorithm_knapsack.py # CLI & runner for Question 46 (Genetic Algorithm - 0/1 Knapsack Problem)
 │   ├── run_genetic_algorithm_n_queens.py # CLI & runner for Question 47 (Genetic Algorithm - N-Queens)
 │   ├── run_hill_climbing_vs_simulated_annealing.py # CLI & runner for Question 48 (RR-HC vs SA Performance Comparison)
+│   ├── run_random_walk_exploration_agent.py # CLI & runner for Question 49 (Random Walk Exploration Agent)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -187,6 +189,7 @@ ai-lab/
 │   ├── genetic_algorithm_knapsack.py    # Question 46: Genetic Algorithm - 0/1 Knapsack Optimization & Penalties
 │   ├── genetic_algorithm_n_queens.py    # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   ├── hill_climbing_vs_simulated_annealing.py # Question 48: RR-HC vs SA Multimodal Comparison & CSV Export
+│   ├── random_walk_exploration_agent.py # Question 49: Random Walk Exploration Agent & Memory-Guided Challenge
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -237,6 +240,7 @@ ai-lab/
 │   ├── test_genetic_algorithm_knapsack.py # Unit tests for Question 46 Genetic Algorithm - 0/1 Knapsack Problem
 │   ├── test_genetic_algorithm_n_queens.py # Unit tests for Question 47 Genetic Algorithm - N-Queens
 │   ├── test_hill_climbing_vs_simulated_annealing.py # Unit tests for Question 48 RR-HC vs SA Performance Comparison
+│   ├── test_random_walk_exploration_agent.py # Unit tests for Question 49 Random Walk Exploration Agent
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5725,6 +5729,57 @@ python scripts/run_hill_climbing_vs_simulated_annealing.py --viva
 # Run through the project CLI aliases
 python -m src hc-vs-sa --sample
 python -m src q48 --sample
+```
+
+---
+
+### Question 49: Random Walk Exploration Agent
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Online Search and Unknown Environments |
+| **Difficulty** | 🟢 Beginner |
+| **Practical Type** | Simulation |
+| **Problem Statement** | Simulate a basic Random Walk agent in a 5x5 unknown grid. The agent starts at `(2, 2)` and takes random valid moves (`Up`, `Down`, `Left`, `Right`). It must keep a log of newly discovered coordinates. The program terminates when all 25 coordinates have been visited. |
+| **Task Requirements** | Track current position; generate valid moves dynamically; add new coordinates to a discovered set; print total moves taken to cover the grid. |
+| **Input Requirements** | Grid size (`--grid-size`, default `5`, or `--rows` / `--cols`) and optional start coordinate (`--start`, default `2,2`) |
+| **Expected Output** | Total number of random steps (`Grid fully explored in <N> steps.`) |
+| **Constraints / Conditions** | Agent does not plan, only reacts randomly |
+| **Core AI Concept** | Blind Exploration, State discovery |
+| **Python Concepts** | Sets, `while` loops, boundary checking (`0 <= r < rows and 0 <= c < cols`), `random` |
+| **Complexity Expectation** | Highly variable (Expected time $\sim O(N^2 \log N)$ for $N$ cells) |
+| **Sample Input** | `5x5 grid` |
+| **Sample Output** | `Grid fully explored in 214 steps.` (`--seed 42`: `Grid fully explored in 224 steps.`) |
+| **Viva Topics** | Inefficiency of pure random walk; Unknown environments |
+| **Optional Challenge** | Add a "memory" so the agent prefers unvisited adjacent cells (`--memory`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/random_walk_exploration_agent.py`](src/random_walk_exploration_agent.py)
+- **CLI Runner**: [`scripts/run_random_walk_exploration_agent.py`](scripts/run_random_walk_exploration_agent.py)
+- **Notebook**: [`notebooks/random_walk_exploration_agent.ipynb`](notebooks/random_walk_exploration_agent.ipynb)
+- **Unit Tests**: [`tests/test_random_walk_exploration_agent.py`](tests/test_random_walk_exploration_agent.py)
+- Tracks current `(row, col)` state, dynamically checks `[0, rows) x [0, cols)` boundaries for `(Up, Down, Left, Right)`, logs newly discovered coordinates into a Python `set` until `len(discovered) == rows * cols`, renders ASCII visit-count and discovery-order grids, supports the **Optional Challenge** (`--memory`) preferring unvisited adjacent cells (3.79x faster across 100 paired trials on 5x5: `50.69` vs `192.15` mean steps), multi-grid scaling (`--scaling`), and 4-panel Matplotlib diagnostics (`--save-plot`).
+
+```bash
+# Run the 5x5 random walk sample from (2, 2)
+python scripts/run_random_walk_exploration_agent.py --sample
+
+# Full summary with discovery log and step-by-step trace
+python scripts/run_random_walk_exploration_agent.py --grid-size 5 --start 2,2 --log --trace
+
+# Optional challenge: memory-guided preference for unvisited adjacent cells
+python scripts/run_random_walk_exploration_agent.py --memory --sample
+python scripts/run_random_walk_exploration_agent.py --compare --trials 100 --save-plot data/processed/random_walk_exploration_agent.png
+
+# Cover-time scaling study (3x3 to 7x7), JSON, theory, or viva guide
+python scripts/run_random_walk_exploration_agent.py --scaling
+python scripts/run_random_walk_exploration_agent.py --json
+python scripts/run_random_walk_exploration_agent.py --theory
+python scripts/run_random_walk_exploration_agent.py --viva
+
+# Run through the project CLI aliases
+python -m src random-walk --sample
+python -m src q49 --sample
 ```
 
 ---
