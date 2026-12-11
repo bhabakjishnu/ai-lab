@@ -70,6 +70,9 @@ from scripts.run_hill_climbing_vs_simulated_annealing import (
 from scripts.run_random_walk_exploration_agent import (
     main as random_walk_script_main,
 )
+from scripts.run_online_dfs_agent import (
+    main as online_dfs_script_main,
+)
 from src.__main__ import main as cli_main
 
 
@@ -3276,6 +3279,95 @@ class TestScriptExecution(unittest.TestCase):
                 cli_main([cmd, "--sample"])
             self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
 
+    def test_online_dfs_agent_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 50: Online DFS Agent."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertEqual(sample_out, "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q50_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_online_dfs_agent.py",
+                    "--trace",
+                    "--compare",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    online_dfs_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 50: ONLINE DEPTH-FIRST SEARCH", full_out)
+            self.assertIn("STEP-BY-STEP PHYSICAL MOVEMENT & STACK TRACE", full_out)
+            self.assertIn("ONLINE DFS BENCHMARK & COMPETITIVE RATIO COMPARISON", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--maze"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("OPTIONAL CHALLENGE: ONLINE DFS 2D MAZE SOLVER", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--edges", "A-B,A-C,B-D,B-C,C-E", "--json"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["found"])
+        self.assertEqual(payload["moves_line"], "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "online-dfs",
+            "online-dfs-agent",
+            "odfs",
+            "q50",
+            "question50",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
     def test_hill_climbing_vs_simulated_annealing_script_runs_successfully(self) -> None:
         """Verify CLI execution of Question 48: Hill Climbing vs Simulated Annealing."""
         stdout_trap = io.StringIO()
@@ -3383,6 +3475,95 @@ class TestScriptExecution(unittest.TestCase):
                 cli_main([cmd, "--sample"])
             self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
 
+    def test_online_dfs_agent_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 50: Online DFS Agent."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertEqual(sample_out, "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q50_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_online_dfs_agent.py",
+                    "--trace",
+                    "--compare",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    online_dfs_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 50: ONLINE DEPTH-FIRST SEARCH", full_out)
+            self.assertIn("STEP-BY-STEP PHYSICAL MOVEMENT & STACK TRACE", full_out)
+            self.assertIn("ONLINE DFS BENCHMARK & COMPETITIVE RATIO COMPARISON", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--maze"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("OPTIONAL CHALLENGE: ONLINE DFS 2D MAZE SOLVER", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--edges", "A-B,A-C,B-D,B-C,C-E", "--json"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["found"])
+        self.assertEqual(payload["moves_line"], "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "online-dfs",
+            "online-dfs-agent",
+            "odfs",
+            "q50",
+            "question50",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
     def test_random_walk_exploration_agent_script_runs_successfully(self) -> None:
         """Verify CLI execution of Question 49: Random Walk Exploration Agent."""
         stdout_trap = io.StringIO()
@@ -3479,6 +3660,95 @@ class TestScriptExecution(unittest.TestCase):
             "grid-random-walk",
             "q49",
             "question49",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
+    def test_online_dfs_agent_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 50: Online DFS Agent."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertEqual(sample_out, "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q50_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_online_dfs_agent.py",
+                    "--trace",
+                    "--compare",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    online_dfs_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 50: ONLINE DEPTH-FIRST SEARCH", full_out)
+            self.assertIn("STEP-BY-STEP PHYSICAL MOVEMENT & STACK TRACE", full_out)
+            self.assertIn("ONLINE DFS BENCHMARK & COMPETITIVE RATIO COMPARISON", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--maze"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("OPTIONAL CHALLENGE: ONLINE DFS 2D MAZE SOLVER", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--edges", "A-B,A-C,B-D,B-C,C-E", "--json"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["found"])
+        self.assertEqual(payload["moves_line"], "Moves: A -> B -> D -> B (backtrack) -> C -> E")
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_online_dfs_agent.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                online_dfs_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "online-dfs",
+            "online-dfs-agent",
+            "odfs",
+            "q50",
+            "question50",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):

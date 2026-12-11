@@ -442,6 +442,18 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 49: Random Walk Exploration Agent in an Unknown Grid",
     )
 
+    # Question 50: Online DFS Agent
+    subparsers.add_parser(
+        "online-dfs",
+        aliases=[
+            "online-dfs-agent",
+            "odfs",
+            "q50",
+            "question50",
+        ],
+        help="Run Question 50: Online Depth-First Search Agent in Unknown Environments",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -666,6 +678,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         "grid-random-walk",
         "q49",
         "question49",
+        "online-dfs",
+        "online-dfs-agent",
+        "odfs",
+        "q50",
+        "question50",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -1007,6 +1024,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             )
             sys.argv = [sys.argv[0]] + remaining
             random_walk_main()
+        elif cmd in (
+            "online-dfs",
+            "online-dfs-agent",
+            "odfs",
+            "q50",
+            "question50",
+        ):
+            from scripts.run_online_dfs_agent import (
+                main as online_dfs_main,
+            )
+            sys.argv = [sys.argv[0]] + remaining
+            online_dfs_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining
