@@ -87,6 +87,7 @@ ai-lab/
 │   ├── genetic_algorithm_n_queens.ipynb # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   ├── hill_climbing_vs_simulated_annealing.ipynb # Question 48: RR-HC vs SA Multimodal Benchmark & CSV Analysis
 │   ├── random_walk_exploration_agent.ipynb # Question 49: Random Walk Exploration Agent & Cover-Time Analysis
+│   ├── online_dfs_agent.ipynb           # Question 50: Online DFS Agent, Physical Backtracking & 2D Maze Challenge
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -137,6 +138,7 @@ ai-lab/
 │   ├── run_genetic_algorithm_n_queens.py # CLI & runner for Question 47 (Genetic Algorithm - N-Queens)
 │   ├── run_hill_climbing_vs_simulated_annealing.py # CLI & runner for Question 48 (RR-HC vs SA Performance Comparison)
 │   ├── run_random_walk_exploration_agent.py # CLI & runner for Question 49 (Random Walk Exploration Agent)
+│   ├── run_online_dfs_agent.py          # CLI & runner for Question 50 (Online DFS Agent)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -190,6 +192,7 @@ ai-lab/
 │   ├── genetic_algorithm_n_queens.py    # Question 47: Genetic Algorithm - N-Queens & Permutation Encoding
 │   ├── hill_climbing_vs_simulated_annealing.py # Question 48: RR-HC vs SA Multimodal Comparison & CSV Export
 │   ├── random_walk_exploration_agent.py # Question 49: Random Walk Exploration Agent & Memory-Guided Challenge
+│   ├── online_dfs_agent.py              # Question 50: Online DFS Agent, Physical Backtracking & 2D Maze Challenge
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -241,6 +244,7 @@ ai-lab/
 │   ├── test_genetic_algorithm_n_queens.py # Unit tests for Question 47 Genetic Algorithm - N-Queens
 │   ├── test_hill_climbing_vs_simulated_annealing.py # Unit tests for Question 48 RR-HC vs SA Performance Comparison
 │   ├── test_random_walk_exploration_agent.py # Unit tests for Question 49 Random Walk Exploration Agent
+│   ├── test_online_dfs_agent.py         # Unit tests for Question 50 Online DFS Agent & 2D Maze Challenge
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5780,6 +5784,57 @@ python scripts/run_random_walk_exploration_agent.py --viva
 # Run through the project CLI aliases
 python -m src random-walk --sample
 python -m src q49 --sample
+```
+
+---
+
+### Question 50: Online DFS Agent
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Online Search and Unknown Environments |
+| **Difficulty** | 🟡 Intermediate |
+| **Practical Type** | Implementation |
+| **Problem Statement** | Implement an Online Depth-First Search agent. In an unknown graph environment, the agent physically moves from node to node. It maintains an internal map of untried actions and backtracks only when it hits a dead end. |
+| **Task Requirements** | Simulate physical movement (updates agent location); maintain `untried` dictionary for each visited node; maintain `unbacktracked` stack; find a path to a designated goal node. |
+| **Input Requirements** | Hidden graph structure (`--graph` preset or `--edges`, `--start`, `--goal`) |
+| **Expected Output** | Sequence of physical moves made by the agent (`Moves: A -> B -> D -> B (backtrack) -> C -> E`) |
+| **Constraints / Conditions** | Agent cannot teleport; backtracking requires a physical return move |
+| **Core AI Concept** | Online Search, Physical Backtracking |
+| **Python Concepts** | Stack management, state persistence |
+| **Complexity Expectation** | Time Complexity: $O(V + E)$ physical moves |
+| **Sample Input** | Start `A`, Goal `E` (hidden edges) |
+| **Sample Output** | `Moves: A -> B -> D -> B (backtrack) -> C -> E` |
+| **Viva Topics** | Online vs Offline search; Competitive ratio; Safely explorable environments |
+| **Optional Challenge** | Implement Online DFS for a 2D maze instead of a graph (`--maze`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/online_dfs_agent.py`](src/online_dfs_agent.py)
+- **CLI Runner**: [`scripts/run_online_dfs_agent.py`](scripts/run_online_dfs_agent.py)
+- **Notebook**: [`notebooks/online_dfs_agent.ipynb`](notebooks/online_dfs_agent.ipynb)
+- **Unit Tests**: [`tests/test_online_dfs_agent.py`](tests/test_online_dfs_agent.py)
+- Encapsulates graph topology inside `HiddenGraphEnvironment` (raising `TeleportationError` on non-adjacent jumps), persists `untried` neighbor lists and the `unbacktracked` LIFO stack inside `OnlineDFSAgent`, supports both `visited_aware` ($O(V + E)$ physical moves) and Russell & Norvig `aima_opaque` modes, demonstrates irreversible trap detection (`EnvironmentTrapError`) on non-safely-explorable directed graphs, computes offline BFS competitive ratios, and implements the **Optional Challenge** 2D maze solver (`run_online_dfs_maze`) plus 4-panel Matplotlib diagnostics (`--save-plot`).
+
+```bash
+# Run the sample Online DFS task (Start A, Goal E)
+python scripts/run_online_dfs_agent.py --sample
+
+# Full summary with step-by-step stack trace and benchmark competitive ratios
+python scripts/run_online_dfs_agent.py --trace --compare --save-plot data/processed/online_dfs_agent.png
+
+# Optional challenge: Online DFS on an unknown 2D maze
+python scripts/run_online_dfs_agent.py --maze
+python scripts/run_online_dfs_agent.py --maze --branching-maze
+
+# Custom hidden graph edges, JSON telemetry, theory, or viva guide
+python scripts/run_online_dfs_agent.py --edges "A-B,A-C,B-D,B-C,C-E" --start A --goal E --trace
+python scripts/run_online_dfs_agent.py --json
+python scripts/run_online_dfs_agent.py --theory
+python scripts/run_online_dfs_agent.py --viva
+
+# Run through the project CLI aliases
+python -m src online-dfs --sample
+python -m src q50 --sample
 ```
 
 ---
