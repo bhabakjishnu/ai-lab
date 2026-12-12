@@ -88,6 +88,7 @@ ai-lab/
 │   ├── hill_climbing_vs_simulated_annealing.ipynb # Question 48: RR-HC vs SA Multimodal Benchmark & CSV Analysis
 │   ├── random_walk_exploration_agent.ipynb # Question 49: Random Walk Exploration Agent & Cover-Time Analysis
 │   ├── online_dfs_agent.ipynb           # Question 50: Online DFS Agent, Physical Backtracking & 2D Maze Challenge
+│   ├── lrta_star_agent.ipynb            # Question 51: Learning Real-Time A* (LRTA*) Base Algorithm & Convergence
 │   └── utility_based_agent.ipynb        # Question 5: Utility-Based Agent simulation & Viva guide
 ├── scripts/
 │   ├── __init__.py                      # Scripts package marker
@@ -139,6 +140,7 @@ ai-lab/
 │   ├── run_hill_climbing_vs_simulated_annealing.py # CLI & runner for Question 48 (RR-HC vs SA Performance Comparison)
 │   ├── run_random_walk_exploration_agent.py # CLI & runner for Question 49 (Random Walk Exploration Agent)
 │   ├── run_online_dfs_agent.py          # CLI & runner for Question 50 (Online DFS Agent)
+│   ├── run_lrta_star.py                 # CLI & runner for Question 51 (Learning Real-Time A* Base Algorithm)
 │   ├── run_vacuum_agent.py              # CLI & interactive runner for Question 1 (2-Square & 3x3 Grid)
 │   └── smoke_test.py                    # Starter entry point and verification smoke test
 ├── src/
@@ -193,6 +195,7 @@ ai-lab/
 │   ├── hill_climbing_vs_simulated_annealing.py # Question 48: RR-HC vs SA Multimodal Comparison & CSV Export
 │   ├── random_walk_exploration_agent.py # Question 49: Random Walk Exploration Agent & Memory-Guided Challenge
 │   ├── online_dfs_agent.py              # Question 50: Online DFS Agent, Physical Backtracking & 2D Maze Challenge
+│   ├── lrta_star.py                     # Question 51: Learning Real-Time A* (LRTA*), Online H Learning & Multi-Trial Convergence
 │   └── vacuum_agent.py                  # Question 1: Simple Reflex Vacuum Agent & Environments
 ├── tests/
 │   ├── __init__.py                      # Test package marker
@@ -245,6 +248,7 @@ ai-lab/
 │   ├── test_hill_climbing_vs_simulated_annealing.py # Unit tests for Question 48 RR-HC vs SA Performance Comparison
 │   ├── test_random_walk_exploration_agent.py # Unit tests for Question 49 Random Walk Exploration Agent
 │   ├── test_online_dfs_agent.py         # Unit tests for Question 50 Online DFS Agent & 2D Maze Challenge
+│   ├── test_lrta_star.py                # Unit tests for Question 51 Learning Real-Time A* (LRTA*)
 │   └── test_vacuum_agent.py             # Unit tests for vacuum agent reflex rules & simulation traces
 ├── data/
 │   ├── processed/                       # Processed artifacts & experiment outputs
@@ -5835,6 +5839,56 @@ python scripts/run_online_dfs_agent.py --viva
 # Run through the project CLI aliases
 python -m src online-dfs --sample
 python -m src q50 --sample
+```
+
+---
+
+### Question 51: Learning Real-Time A* (LRTA*) Base Algorithm
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Syllabus Area** | Online Search and Unknown Environments |
+| **Difficulty** | 🟠 Advanced |
+| **Practical Type** | Algorithm Design |
+| **Problem Statement** | Implement the core update step of LRTA*. An agent sits at state $S$. It looks at neighbors $S'$, uses heuristic $H(S')$, calculates $\text{Cost}(S, S') + H(S')$, and updates its own $H(S)$ to the minimum of these values before moving. |
+| **Task Requirements** | Define a simple graph with initial $H(n)$ values; implement the LRTA* state update rule; move the agent to the best neighbor; show the updated $H$ table after reaching the goal. |
+| **Input Requirements** | Graph, Start, Goal, Initial $H$ table (`--graph`, `--edges`, `--start`, `--goal`, `--initial-h`, or `--grid`) |
+| **Expected Output** | Path taken and final $H$ table |
+| **Constraints / Conditions** | Heuristics must strictly update |
+| **Core AI Concept** | LRTA*, Heuristic Learning |
+| **Python Concepts** | Dictionary mutation in loops |
+| **Complexity Expectation** | $O(N)$ per step ($N$ = neighbor count) |
+| **Sample Input** | Grid world with obstacles (`--grid`) or default 6-node graph |
+| **Sample Output** | `Reached Goal. Updated H table: {...}` |
+| **Viva Topics** | Why LRTA* doesn't get stuck in infinite loops; Learning heuristics online |
+| **Optional Challenge** | Run the agent multiple times; observe path optimization as $H$ converges (`--trials N`) |
+
+#### Algorithm & Implementation Highlights
+- **Core Module**: [`src/lrta_star.py`](src/lrta_star.py)
+- **CLI Runner**: [`scripts/run_lrta_star.py`](scripts/run_lrta_star.py)
+- **Notebook**: [`notebooks/lrta_star_agent.ipynb`](notebooks/lrta_star_agent.ipynb)
+- **Unit Tests**: [`tests/test_lrta_star.py`](tests/test_lrta_star.py)
+- Implements the pure standard-library $O(N)$-per-step `lrta_star_step` update rule mutating `H[S]` in-place to $\min_{S'}(\text{Cost}(S, S') + H[S'])$ before transitioning to the best neighbor, provides `LRTAStarAgent` with persistent heuristic memory across trials, includes a 5x5 obstacle-pocket `GridWorld` sample (`--grid`) that escapes local minima and converges from 10 steps down to the optimal 8-step path by Trial 3, verifies admissibility preservation against Dijkstra's $h^*(n)$, and generates 4-panel Matplotlib diagnostics (`--save-plot`).
+
+```bash
+# Run the sample LRTA* task (Start A, Goal G)
+python scripts/run_lrta_star.py --sample
+
+# Full summary with step-by-step lookahead trace, Initial->Final H comparison & 3-trial convergence
+python scripts/run_lrta_star.py --trace --compare-h --trials 3 --save-plot data/processed/lrta_star.png
+
+# Sample Input: 2D Grid World with Obstacles & Multi-Trial Path Optimization
+python scripts/run_lrta_star.py --grid --trials 4
+
+# Custom graph/heuristics, JSON telemetry, theory, or viva guide
+python scripts/run_lrta_star.py --edges "A-B:1,A-C:1,B-D:1,C-E:1,E-G:1" --initial-h "A:1,B:1,C:2,D:1,E:1,G:0" --trace
+python scripts/run_lrta_star.py --json
+python scripts/run_lrta_star.py --theory
+python scripts/run_lrta_star.py --viva
+
+# Run through the project CLI aliases
+python -m src lrta-star --sample
+python -m src q51 --sample
 ```
 
 ---
