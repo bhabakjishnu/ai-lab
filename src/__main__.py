@@ -454,6 +454,18 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="Run Question 50: Online Depth-First Search Agent in Unknown Environments",
     )
 
+    # Question 51: Learning Real-Time A* (LRTA*) Base Algorithm
+    subparsers.add_parser(
+        "lrta-star",
+        aliases=[
+            "lrta",
+            "lrta-star-agent",
+            "q51",
+            "question51",
+        ],
+        help="Run Question 51: Learning Real-Time A* (LRTA*) Base Algorithm",
+    )
+
     # Starter smoke test runner
     subparsers.add_parser("smoke-test", help="Run starter experiment runner smoke test")
 
@@ -683,6 +695,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         "odfs",
         "q50",
         "question50",
+        "lrta-star",
+        "lrta",
+        "lrta-star-agent",
+        "q51",
+        "question51",
         "smoke-test",
     }
     if argv and argv[0] in allowed_subcommands:
@@ -1036,6 +1053,18 @@ def main(argv: Optional[List[str]] = None) -> None:
             )
             sys.argv = [sys.argv[0]] + remaining
             online_dfs_main()
+        elif cmd in (
+            "lrta-star",
+            "lrta",
+            "lrta-star-agent",
+            "q51",
+            "question51",
+        ):
+            from scripts.run_lrta_star import (
+                main as lrta_star_main,
+            )
+            sys.argv = [sys.argv[0]] + remaining
+            lrta_star_main()
         elif cmd == "smoke-test":
             from scripts.smoke_test import main as smoke_main
             sys.argv = [sys.argv[0]] + remaining

@@ -73,6 +73,9 @@ from scripts.run_random_walk_exploration_agent import (
 from scripts.run_online_dfs_agent import (
     main as online_dfs_script_main,
 )
+from scripts.run_lrta_star import (
+    main as lrta_star_script_main,
+)
 from src.__main__ import main as cli_main
 
 
@@ -3368,6 +3371,108 @@ class TestScriptExecution(unittest.TestCase):
                 cli_main([cmd, "--sample"])
             self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
 
+    def test_lrta_star_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 51: Learning Real-Time A* (LRTA*)."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertIn("Path: A -> B -> D -> B -> A -> C -> E -> G", sample_out)
+        self.assertIn("Reached Goal. Updated H table:", sample_out)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q51_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_lrta_star.py",
+                    "--trace",
+                    "--compare-h",
+                    "--trials",
+                    "3",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    lrta_star_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 51: LEARNING REAL-TIME A* (LRTA*)", full_out)
+            self.assertIn("STEP-BY-STEP LRTA* LOOKAHEAD", full_out)
+            self.assertIn("HEURISTIC TABLE LEARNING SUMMARY", full_out)
+            self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--grid", "--trials", "4"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        grid_out = stdout_trap.getvalue()
+        self.assertIn("SAMPLE GRID WORLD WITH OBSTACLES", grid_out)
+        self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", grid_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "run_lrta_star.py",
+                "--edges",
+                "A-B:1,A-C:1,B-D:1,C-E:1,E-G:1",
+                "--initial-h",
+                "A:1,B:1,C:2,D:1,E:1,G:0",
+                "--json",
+            ],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["reached_goal"])
+        self.assertTrue(payload["strictly_updated"])
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "lrta-star",
+            "lrta",
+            "lrta-star-agent",
+            "q51",
+            "question51",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
     def test_hill_climbing_vs_simulated_annealing_script_runs_successfully(self) -> None:
         """Verify CLI execution of Question 48: Hill Climbing vs Simulated Annealing."""
         stdout_trap = io.StringIO()
@@ -3564,6 +3669,108 @@ class TestScriptExecution(unittest.TestCase):
                 cli_main([cmd, "--sample"])
             self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
 
+    def test_lrta_star_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 51: Learning Real-Time A* (LRTA*)."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertIn("Path: A -> B -> D -> B -> A -> C -> E -> G", sample_out)
+        self.assertIn("Reached Goal. Updated H table:", sample_out)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q51_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_lrta_star.py",
+                    "--trace",
+                    "--compare-h",
+                    "--trials",
+                    "3",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    lrta_star_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 51: LEARNING REAL-TIME A* (LRTA*)", full_out)
+            self.assertIn("STEP-BY-STEP LRTA* LOOKAHEAD", full_out)
+            self.assertIn("HEURISTIC TABLE LEARNING SUMMARY", full_out)
+            self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--grid", "--trials", "4"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        grid_out = stdout_trap.getvalue()
+        self.assertIn("SAMPLE GRID WORLD WITH OBSTACLES", grid_out)
+        self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", grid_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "run_lrta_star.py",
+                "--edges",
+                "A-B:1,A-C:1,B-D:1,C-E:1,E-G:1",
+                "--initial-h",
+                "A:1,B:1,C:2,D:1,E:1,G:0",
+                "--json",
+            ],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["reached_goal"])
+        self.assertTrue(payload["strictly_updated"])
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "lrta-star",
+            "lrta",
+            "lrta-star-agent",
+            "q51",
+            "question51",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
     def test_random_walk_exploration_agent_script_runs_successfully(self) -> None:
         """Verify CLI execution of Question 49: Random Walk Exploration Agent."""
         stdout_trap = io.StringIO()
@@ -3749,6 +3956,108 @@ class TestScriptExecution(unittest.TestCase):
             "odfs",
             "q50",
             "question50",
+        ):
+            stdout_trap = io.StringIO()
+            with patch("sys.stdout", stdout_trap):
+                cli_main([cmd, "--sample"])
+            self.assertEqual(stdout_trap.getvalue().strip(), sample_out)
+
+    def test_lrta_star_script_runs_successfully(self) -> None:
+        """Verify CLI execution of Question 51: Learning Real-Time A* (LRTA*)."""
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--sample"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        sample_out = stdout_trap.getvalue().strip()
+        self.assertIn("Path: A -> B -> D -> B -> A -> C -> E -> G", sample_out)
+        self.assertIn("Reached Goal. Updated H table:", sample_out)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            plot_path = Path(tmpdir) / "q51_plot.png"
+            stdout_trap = io.StringIO()
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "run_lrta_star.py",
+                    "--trace",
+                    "--compare-h",
+                    "--trials",
+                    "3",
+                    "--save-plot",
+                    str(plot_path),
+                ],
+            ):
+                with patch("sys.stdout", stdout_trap):
+                    lrta_star_script_main()
+            full_out = stdout_trap.getvalue()
+            self.assertIn("QUESTION 51: LEARNING REAL-TIME A* (LRTA*)", full_out)
+            self.assertIn("STEP-BY-STEP LRTA* LOOKAHEAD", full_out)
+            self.assertIn("HEURISTIC TABLE LEARNING SUMMARY", full_out)
+            self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", full_out)
+            self.assertTrue(plot_path.exists())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--grid", "--trials", "4"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        grid_out = stdout_trap.getvalue()
+        self.assertIn("SAMPLE GRID WORLD WITH OBSTACLES", grid_out)
+        self.assertIn("MULTI-TRIAL LRTA* PATH CONVERGENCE", grid_out)
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "run_lrta_star.py",
+                "--edges",
+                "A-B:1,A-C:1,B-D:1,C-E:1,E-G:1",
+                "--initial-h",
+                "A:1,B:1,C:2,D:1,E:1,G:0",
+                "--json",
+            ],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        payload = json.loads(stdout_trap.getvalue())
+        self.assertTrue(payload["reached_goal"])
+        self.assertTrue(payload["strictly_updated"])
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--theory"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("THEORETICAL FOUNDATIONS", stdout_trap.getvalue())
+
+        stdout_trap = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["run_lrta_star.py", "--viva"],
+        ):
+            with patch("sys.stdout", stdout_trap):
+                lrta_star_script_main()
+        self.assertIn("UNIVERSITY VIVA VOCE REFERENCE", stdout_trap.getvalue())
+
+        for cmd in (
+            "lrta-star",
+            "lrta",
+            "lrta-star-agent",
+            "q51",
+            "question51",
         ):
             stdout_trap = io.StringIO()
             with patch("sys.stdout", stdout_trap):
